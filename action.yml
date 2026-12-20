@@ -1,5 +1,5 @@
-name: Set up pinned npm
-description: Select an exact npm version for subsequent steps without replacing the runner's npm.
+name: Setup npm
+description: A GitHub Action to set up a specific version of npm from package.json or workflow inputs.
 author: Munieru
 branding:
   icon: package
