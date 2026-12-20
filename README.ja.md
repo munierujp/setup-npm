@@ -5,48 +5,63 @@
 
 # setup-npm
 
-GitHub Actions のジョブで、後続のステップが使う npm のバージョンを指定できます。ランナーの一時ディレクトリに npm をインストールし、実行ファイルの場所を `PATH` に追加します。Node.js に同梱された npm はそのまま残り、Corepack も不要です。
+GitHub Actions で指定したバージョンの npm をセットアップします。バージョンは `package.json` またはアクションの入力で指定できます。
 
-## package.json で指定したバージョンを使う
+## 使い方
 
-プロジェクトの `package.json` に `"packageManager": "npm@11.17.0"` を設定します。指定した npm に対応する Node.js をセットアップしてから、このアクションを実行します。
-
-```yaml
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-      - uses: munierujp/setup-npm@v1
-      - run: npm ci
-      - run: npm test
-```
-
-## ワークフローでバージョンを指定する
+入力と出力の定義は [action.yml](action.yml) を参照してください。すべての入力は省略できます。
 
 ```yaml
 - uses: munierujp/setup-npm@v1
-  id: npm
   with:
-    npm-version: '11.17.0'
-- run: echo "Selected npm ${{ steps.npm.outputs.npm-version }}"
+    # npm のバージョンを直接指定すると、package.json は読み込みません。
+    # 省略すると、package.json の packageManager から取得します。
+    npm-version: ''
+
+    # apps/web/package.json のように、ワークスペースのルートからの相対パスで指定します。
+    # 省略すると、ワークスペース直下の package.json を参照します。
+    package-json-file: package.json
 ```
 
-## 入力と出力
+### 基本の使い方
 
-| 入力 | 既定値 | 説明 |
-| --- | --- | --- |
-| `npm-version` | `package.json` の `packageManager` から取得 | `11.17.0` のようにバージョンを指定します。指定すると `package.json` は読み込みません。 |
-| `package-json-file` | `package.json` | `apps/web/package.json` のように、ワークスペースのルートからの相対パスを指定します。 |
+[actions/checkout](https://github.com/actions/checkout) でリポジトリを取得し、[actions/setup-node](https://github.com/actions/setup-node) で Node.js をセットアップした後、`npm ci` の前にこのアクションを実行します。
 
-出力 `npm-version` には、実際に選択された npm のバージョンが `11.17.0` のように `npm@` なしで入ります。
+入力を省略すると、ワークスペース直下の `package.json` にある [`packageManager`](https://github.com/nodejs/corepack#when-authoring-packages) から npm のバージョンを取得します。
 
-`npm-version` と `packageManager` のどちらで指定する場合も、バージョンには `X.Y.Z` 形式の安定版を使用してください。バージョン範囲、タグ、プレリリース版、末尾に整合性検証用のハッシュを付けた指定には対応していません。
+```json
+{
+  "packageManager": "npm@11.17.0"
+}
+```
+
+```yaml
+steps:
+  - uses: actions/checkout@v7
+  - uses: actions/setup-node@v7
+    with:
+      node-version: '24'
+  - uses: munierujp/setup-npm@v1
+  - run: npm ci
+```
+
+### ワークフローでバージョンを指定する
+
+両方の入力を指定すると、`npm-version` が優先され、ファイルは読み込まれません。
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    npm-version: '11.17.0'
+```
+
+### 指定できるバージョンの形式
+
+実行時期にかかわらず同じバージョンを使えるように、`X.Y.Z` 形式の安定版を指定してください。`packageManager` では `npm@` を付け、`npm-version` ではバージョンだけを指定します。範囲指定、タグ、プレリリース版、末尾にハッシュを付けた指定には対応していません。
+
+### 出力
+
+出力 `npm-version` には、セットアップ後に確認したバージョンが `11.17.0` のように入ります。ステップに `id: npm` を指定すると、後続のステップで `${{ steps.npm.outputs.npm-version }}` として参照できます。
 
 ## 動作要件
 
@@ -61,3 +76,7 @@ jobs:
 ## ライセンス
 
 [MIT](LICENSE)
+
+## コントリビューション
+
+開発環境の準備、テストの実行方法、プルリクエストの手順は[コントリビューションガイド](CONTRIBUTING.ja.md)を参照してください。
