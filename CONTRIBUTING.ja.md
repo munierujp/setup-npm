@@ -8,11 +8,12 @@
 nvm install
 nvm use
 npm ci
+npm run lint
 npm run typecheck
 npm test
 ```
 
-`npm run typecheck` は実装とテストを `strict` モードで型チェックします。`npm test` は `npm run build` で JavaScript を生成し、アクションと同じファイルをテストします。
+`npm run lint` は ESLint で実装とテストを検査します。`npm run typecheck` は実装とテストを `strict` モードで型チェックします。`npm test` は `npm run build` で JavaScript を生成し、アクションと同じファイルをテストします。
 
 バージョンの取得・検証処理は `src/version.mts` を編集してください。生成された `dist/version.mjs` に変更があれば一緒にコミットしてください。CI はビルド結果とコミットされたファイルが一致するか確認します。
 

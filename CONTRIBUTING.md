@@ -8,11 +8,12 @@ Use the Node.js version in `.nvmrc` for development. With nvm, run these command
 nvm install
 nvm use
 npm ci
+npm run lint
 npm run typecheck
 npm test
 ```
 
-`npm run typecheck` checks both the implementation and the tests in strict mode. `npm test` runs `npm run build` and tests the same JavaScript file the action runs.
+`npm run lint` checks the implementation and tests with ESLint. `npm run typecheck` checks both the implementation and the tests in strict mode. `npm test` runs `npm run build` and tests the same JavaScript file the action runs.
 
 Edit `src/version.mts` to change version selection or validation. Commit any resulting changes to `dist/version.mjs` alongside the source. CI checks that the committed file matches the build output.
 
