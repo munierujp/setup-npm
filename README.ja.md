@@ -28,7 +28,7 @@ jobs:
       - run: npm test
 ```
 
-この例では `actions/setup-node` の自動キャッシュを無効にしています。同梱の npm が `devEngines.packageManager` の要件を満たさないと、このアクションの実行前にキャッシュの取得で失敗することがあるためです。
+この例では [`actions/setup-node` の自動キャッシュ](https://github.com/actions/setup-node#caching-global-packages-data)を無効にしています。同梱の npm が `devEngines.packageManager` の要件を満たさないと、このアクションの実行前にキャッシュの取得で失敗することがあるためです。
 
 ## バージョンの参照先を選ぶ
 
@@ -78,7 +78,7 @@ jobs:
 
 ### 2. `packageManager`
 
-Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付けて記載します。別のパッケージマネージャーを指定するとエラーになります。
+Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付けて記載します。別のパッケージマネージャーを指定するとエラーになります。[Corepack 公式ドキュメント — `packageManager`](https://github.com/nodejs/corepack#when-authoring-packages)
 
 ```json
 {
@@ -88,7 +88,7 @@ Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付け
 
 ### 3. `devEngines.packageManager.version`
 
-開発時に使う npm のバージョンを `package.json` で指定します。`name` が `npm` のオブジェクトを1つ指定してください。`auto` では `version` を省略すると次の候補を確認します。
+開発時に使う npm のバージョンを `package.json` で指定します。`name` が `npm` のオブジェクトを1つ指定してください。`auto` では `version` を省略すると次の候補を確認します。[npm 公式ドキュメント — `devEngines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#devengines)
 
 ```json
 {
@@ -103,7 +103,7 @@ Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付け
 
 ### 4. `engines.npm`
 
-パッケージが対応する npm を1つのバージョンに限定している場合は、この指定を最後の候補として使えます。このフィールドはパッケージ利用者にも対応バージョンを示します。範囲指定を維持したい場合は、優先順位の高い別の方法で npm を固定してください。
+パッケージが対応する npm を1つのバージョンに限定している場合は、この指定を最後の候補として使えます。このフィールドはパッケージ利用者にも対応バージョンを示します。範囲指定を維持したい場合は、優先順位の高い別の方法で npm を固定してください。[npm 公式ドキュメント — `engines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#engines)
 
 ```json
 {

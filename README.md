@@ -28,7 +28,7 @@ jobs:
       - run: npm test
 ```
 
-The example disables automatic caching in `actions/setup-node` because a strict `devEngines.packageManager` requirement can cause the bundled npm to fail during cache lookup, before this action runs.
+The example disables [automatic caching in `actions/setup-node`](https://github.com/actions/setup-node#caching-global-packages-data) because a strict `devEngines.packageManager` requirement can cause the bundled npm to fail during cache lookup, before this action runs.
 
 ## Choose a version source
 
@@ -78,7 +78,7 @@ Pin npm for a job. This input skips reading the manifest even when `package-json
 
 ### 2. `packageManager`
 
-Use this field to share a pin with Corepack. Include the `npm@` prefix. A different package manager causes an error.
+Use this field to share a pin with Corepack. Include the `npm@` prefix. A different package manager causes an error. [Corepack documentation — `packageManager`](https://github.com/nodejs/corepack#when-authoring-packages)
 
 ```json
 {
@@ -88,7 +88,7 @@ Use this field to share a pin with Corepack. Include the `npm@` prefix. A differ
 
 ### 3. `devEngines.packageManager.version`
 
-Use this field in `package.json` to specify the npm version for development. Supply a single object with `name` set to `npm`. In `auto` mode, the action checks the next source if the object omits `version`.
+Use this field in `package.json` to specify the npm version for development. Supply a single object with `name` set to `npm`. In `auto` mode, the action checks the next source if the object omits `version`. [npm documentation — `devEngines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#devengines)
 
 ```json
 {
@@ -103,7 +103,7 @@ Use this field in `package.json` to specify the npm version for development. Sup
 
 ### 4. `engines.npm`
 
-If your package already declares a single supported npm version, the action can use it as a fallback. This field also declares compatibility for package consumers. To keep a range here, pin npm using a higher priority source.
+If your package already declares a single supported npm version, the action can use it as a fallback. This field also declares compatibility for package consumers. To keep a range here, pin npm using a higher priority source. [npm documentation — `engines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#engines)
 
 ```json
 {
