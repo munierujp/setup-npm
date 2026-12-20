@@ -3,5 +3,5 @@
   "compilerOptions": {
     "noEmit": true
   },
-  "include": ["src/**/*.mts", "test/**/*.mts"]
+  "include": ["src/**/*.mts", "test/**/*.mts", "eslint.config.mts"]
 }
