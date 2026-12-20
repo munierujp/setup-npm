@@ -71,7 +71,17 @@ steps:
 
 ## バージョン管理
 
-アクションの入力と出力にはセマンティックバージョニングを適用します。互換性のある更新を取り込むには `@v1` を指定します。ワークフローの再現性を重視する場合は、リリース時のコミット SHA で固定してください。互換性を損なう変更を加える場合は、メジャーバージョンを上げます。
+アクションの入力と出力にはセマンティックバージョニングを適用します。互換性を損なう変更を加える場合は、メジャーバージョンを上げます。
+
+`@v1` を指定すると、`v1` タグの更新に追従します。完全なコミット SHA を指定すると、SHA を書き換えるまで同じコミットを使用します。次の例では setup-npm を [v1.0.0](https://github.com/munierujp/setup-npm/releases/tag/v1.0.0) に固定します。
+
+```yaml
+- uses: munierujp/setup-npm@5849cc94819e8ae71ae86e21b460e187cd12b92e # v1.0.0
+```
+
+npm 自体のバージョンは `packageManager` または `npm-version` で別途指定します。
+
+ワークフロー依存関係のロックファイルを導入できない場合、GitHub は[アクションを完全なコミット SHA で固定する方法](https://docs.github.com/ja/actions/reference/security/secure-use#using-third-party-actions)を推奨しています。
 
 ## ライセンス
 
