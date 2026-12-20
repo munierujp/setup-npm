@@ -65,6 +65,8 @@ The `npm-version` output contains the verified version, for example `11.17.0`. S
 
 ## Requirements
 
+CI tests this action on Node.js 22, 24 and 26. The action ships with compiled JavaScript, so your workflow does not need to install TypeScript or build the action.
+
 Use a runner with Bash, Node.js and npm on PATH. The selected npm release must support the active Node.js version. The runner needs registry access to download npm. The action verifies the version before returning. Run dependency installation separately.
 
 ## Versioning

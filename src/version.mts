@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs'
 
-function requestedVersion () {
+function requestedVersion (): string {
   if (process.env.NPM_VERSION_INPUT) return process.env.NPM_VERSION_INPUT
 
   const file = process.env.PACKAGE_JSON_FILE || 'package.json'
-  const { packageManager } = JSON.parse(readFileSync(file, 'utf8'))
+  const manifest: unknown = JSON.parse(readFileSync(file, 'utf8'))
+  const packageManager = typeof manifest === 'object' && manifest !== null && 'packageManager' in manifest
+    ? manifest.packageManager
+    : undefined
   if (typeof packageManager !== 'string' || !packageManager.startsWith('npm@')) {
     throw new Error('Set packageManager to npm@X.Y.Z or provide the npm-version input.')
   }
@@ -19,6 +22,6 @@ try {
   }
   console.log(version)
 } catch (error) {
-  console.error('setup-npm:', error.message)
+  console.error('setup-npm:', error instanceof Error ? error.message : String(error))
   process.exitCode = 1
 }

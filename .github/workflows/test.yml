@@ -9,6 +9,23 @@ permissions:
   contents: read
 
 jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Check the committed JavaScript
+        run: git diff --exit-code -- dist/version.mjs
+
   test:
     strategy:
       fail-fast: false
@@ -16,6 +33,9 @@ jobs:
         os: [ubuntu-latest]
         node: ['22', '24', '26']
         include:
+          - os: ubuntu-latest
+            node: '22.9.0'
+            testFlags: --experimental-strip-types
           - os: windows-latest
             node: '24'
           - os: macos-latest
@@ -29,16 +49,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          path: setup-npm
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
-      - run: node --test
+      - name: Run unit tests
+        run: node ${{ matrix.testFlags }} --test setup-npm/test/version.test.mts
       - name: Prepare a project
         run: |
           echo '{"private":true,"packageManager":"npm@11.17.0"}' > package.json
           echo '{"lockfileVersion":3,"packages":{"":{}}}' > package-lock.json
-      - uses: ./
+      - uses: ./setup-npm
         id: manifest
       - name: Check the default manifest, output and child processes
         env:
@@ -48,7 +70,7 @@ jobs:
           test "$(npm --version)" = "$SELECTED"
           node -e "require('node:assert').strictEqual(require('node:child_process').execSync('npm --version').toString().trim(), process.env.SELECTED)"
           npm ci --ignore-scripts
-      - uses: ./
+      - uses: ./setup-npm
         id: explicit
         with:
           npm-version: '11.12.1'
