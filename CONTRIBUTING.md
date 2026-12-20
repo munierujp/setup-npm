@@ -2,20 +2,26 @@
 
 # Contributing
 
-Use the Node.js version in `.nvmrc` for development. With nvm, run these commands from the repository root.
+Use the Node.js version in `.nvmrc` and the npm version in `package.json` (`packageManager`). From the repository root, use nvm and the bundled Corepack to select the same versions as CI.
 
 ```sh
 nvm install
 nvm use
-npm ci
-npm run lint:lockfile
-npm run lint:secrets
-npm run lint
-npm run typecheck
-npm test
+corepack npm --version
 ```
 
-`npm run lint:lockfile` checks dependency sources and integrity metadata. `npm run lint:secrets` scans for accidentally committed secrets.
+The commands below use `corepack npm` to run the project’s pinned npm version.
+
+```sh
+corepack npm ci
+corepack npm run lint:lockfile
+corepack npm run lint:secrets
+corepack npm run lint
+corepack npm run typecheck
+corepack npm test
+```
+
+The project sets `min-release-age=7`, saves exact dependency versions and disables install scripts in `.npmrc`. `npm run lint:lockfile` checks dependency sources and integrity metadata. `npm run lint:secrets` scans for accidentally committed secrets.
 
 `npm run lint` checks the implementation and tests with ESLint. `npm run typecheck` checks both the implementation and the tests in strict mode. `npm test` runs `npm run build` and tests the same JavaScript file the action runs.
 

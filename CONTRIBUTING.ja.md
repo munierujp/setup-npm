@@ -2,20 +2,26 @@
 
 # コントリビューションガイド
 
-開発には 開発には `.nvmrc` で指定した Node.js を使用してください。nvm を使う場合は、リポジトリのルートで次のコマンドを実行します。
+開発には `.nvmrc` の Node.js と `package.json` の `packageManager` で指定した npm を使用してください。リポジトリのルートで次のコマンドを実行すると、nvm と Node.js に同梱された Corepack を使って CI と同じバージョンを選択できます。
 
 ```sh
 nvm install
 nvm use
-npm ci
-npm run lint:lockfile
-npm run lint:secrets
-npm run lint
-npm run typecheck
-npm test
+corepack npm --version
 ```
 
-`npm run lint:lockfile` は依存パッケージの取得元と整合性情報を検査します。`npm run lint:secrets` は秘密情報の混入を検査します。
+以降のコマンドでは `corepack npm` がプロジェクトの npm を呼び出します。
+
+```sh
+corepack npm ci
+corepack npm run lint:lockfile
+corepack npm run lint:secrets
+corepack npm run lint
+corepack npm run typecheck
+corepack npm test
+```
+
+`.npmrc` で `min-release-age=7` を設定し、依存パッケージのバージョンを固定し、インストールスクリプトを無効にしています。`npm run lint:lockfile` は依存パッケージの取得元と整合性情報を、`npm run lint:secrets` は秘密情報の混入を検査します。
 
 `npm run lint` は ESLint で実装とテストを検査します。`npm run typecheck` は実装とテストを `strict` モードで型チェックします。`npm test` は `npm run build` で JavaScript を生成し、アクションと同じファイルをテストします。
 
