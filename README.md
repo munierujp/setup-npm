@@ -9,7 +9,7 @@ Select an exact npm version for the rest of a GitHub Actions job. The action ins
 
 ## Quick start
 
-Choose one of the version sources below. For example, set `"packageManager": "npm@11.17.0"` in `package.json` and run this action after selecting Node.js.
+Choose one of the version sources below. For example, set `"packageManager": "npm@11.17.0"` in `package.json`. Run this action after [actions/checkout](https://github.com/actions/checkout) checks out the repository and [actions/setup-node](https://github.com/actions/setup-node) selects Node.js.
 
 ```yaml
 jobs:

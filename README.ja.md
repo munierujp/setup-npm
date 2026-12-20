@@ -9,7 +9,7 @@ GitHub Actions のジョブで、後続のステップが使う npm のバージ
 
 ## 使い方
 
-以下の4通りのいずれかで npm のバージョンを指定します。例えば、`package.json` に `"packageManager": "npm@11.17.0"` を設定して、Node.js のセットアップ後にこのアクションを実行します。
+以下の4通りのいずれかで npm のバージョンを指定します。例えば、`package.json` に `"packageManager": "npm@11.17.0"` を設定します。[actions/checkout](https://github.com/actions/checkout) でリポジトリを取得し、[actions/setup-node](https://github.com/actions/setup-node) で Node.js をセットアップしてから、このアクションを実行します。
 
 ```yaml
 jobs:
