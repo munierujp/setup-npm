@@ -6,7 +6,8 @@
     "typecheck": "tsc",
     "test": "npm run build && node --test test/version.test.mts",
     "lint": "eslint .",
-    "lint:lockfile": "lockfile-lint"
+    "lint:lockfile": "lockfile-lint",
+    "lint:secrets": "secretlint \"**/*\""
   },
   "devDependencies": {
     "@munierujp/eslint-config": "33.1.0",
@@ -14,6 +15,7 @@
     "@types/node": "22.20.8",
     "eslint": "10.17.0",
     "lockfile-lint": "5.1.1",
+    "secretlint": "14.1.0",
     "typescript": "5.9.3"
   }
 }
