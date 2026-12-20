@@ -3,11 +3,12 @@
   "private": true,
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "test": "npm run build && node --test test/version.test.mts"
   },
   "devDependencies": {
+    "@tsconfig/bases": "1.0.31",
     "@types/node": "22.20.8",
-    "typescript": "7.1.2"
+    "typescript": "5.9.3"
   }
 }

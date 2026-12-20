@@ -2,9 +2,11 @@
 
 # Contributing
 
-Use Node.js 22 (22.18.0 or later), 24 or 26 for development. The test runner uses built-in TypeScript support. Run these commands from the repository root.
+Use the Node.js version in `.nvmrc` for development. With nvm, run these commands from the repository root.
 
 ```sh
+nvm install
+nvm use
 npm ci
 npm run typecheck
 npm test

@@ -2,9 +2,11 @@
 
 # コントリビューションガイド
 
-開発には Node.js 22.18.0 以降の 22 系、24 系、26 系のいずれかを使用してください。テストは Node.js の組み込み機能で TypeScript を直接実行します。リポジトリのルートで次のコマンドを実行してください。
+開発には 開発には `.nvmrc` で指定した Node.js を使用してください。nvm を使う場合は、リポジトリのルートで次のコマンドを実行します。
 
 ```sh
+nvm install
+nvm use
 npm ci
 npm run typecheck
 npm test

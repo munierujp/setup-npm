@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 
 function requestedVersion (): string {
-  if (process.env.NPM_VERSION_INPUT) return process.env.NPM_VERSION_INPUT
+  const input = process.env['NPM_VERSION_INPUT']
+  if (input) return input
 
-  const file = process.env.PACKAGE_JSON_FILE || 'package.json'
+  const file = process.env['PACKAGE_JSON_FILE'] || 'package.json'
   const manifest: unknown = JSON.parse(readFileSync(file, 'utf8'))
   const packageManager = typeof manifest === 'object' && manifest !== null && 'packageManager' in manifest
     ? manifest.packageManager

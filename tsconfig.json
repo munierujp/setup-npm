@@ -1,12 +1,7 @@
 {
+  "extends": ["./tsconfig.base.json", "@tsconfig/bases/node-ts"],
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "types": ["node"],
-    "strict": true,
-    "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true,
-    "noEmitOnError": true
+    "noEmit": true
   },
   "include": ["src/**/*.mts", "test/**/*.mts"]
 }
