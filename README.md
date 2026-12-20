@@ -6,7 +6,7 @@
 
 # setup-npm
 
-Set up a specific version of npm in GitHub Actions. Specify the version in `package.json` or with the `npm-version` input.
+A GitHub Action to set up a specific version of npm from `package.json` or workflow inputs.
 
 ## Usage
 
