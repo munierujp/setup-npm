@@ -13,7 +13,7 @@
 入力と出力の定義は [action.yml](action.yml) を参照してください。すべての入力は省略できます。
 
 ```yaml
-- uses: munierujp/setup-npm@v1
+- uses: munierujp/setup-npm@v2
   with:
     # npm のバージョンを直接指定すると、package.json は読み込みません。
     # 省略すると、package.json の packageManager から取得します。
@@ -42,7 +42,7 @@ steps:
   - uses: actions/setup-node@v7
     with:
       node-version: '24'
-  - uses: munierujp/setup-npm@v1
+  - uses: munierujp/setup-npm@v2
   - run: npm ci
 ```
 
@@ -51,7 +51,7 @@ steps:
 両方の入力を指定すると、`npm-version` が優先され、ファイルは読み込まれません。
 
 ```yaml
-- uses: munierujp/setup-npm@v1
+- uses: munierujp/setup-npm@v2
   with:
     npm-version: '11.17.0'
 ```
@@ -76,10 +76,10 @@ Node.js 22、24、26 で動作を検証しています。アクションには�
 
 アクションの入力と出力にはセマンティックバージョニングを適用します。互換性を損なう変更を加える場合は、メジャーバージョンを上げます。
 
-`@v1` を指定すると、`v1` タグの更新に追従します。完全なコミット SHA を指定すると、SHA を書き換えるまで同じコミットを使用します。次の例では setup-npm を [v1.0.0](https://github.com/munierujp/setup-npm/releases/tag/v1.0.0) に固定します。
+`@v2` を指定すると、`v2` タグの更新に追従します。完全なコミット SHA を指定すると、SHA を書き換えるまで同じコミットを使用します。次の例では setup-npm を [v2.0.0](https://github.com/munierujp/setup-npm/releases/tag/v2.0.0) に固定します。
 
 ```yaml
-- uses: munierujp/setup-npm@5849cc94819e8ae71ae86e21b460e187cd12b92e # v1.0.0
+- uses: munierujp/setup-npm@c2ab029995093fc2cbed6a752a174eea3e3c4377 # v2.0.0
 ```
 
 npm 自体のバージョンは `packageManager` または `npm-version` で別途指定します。

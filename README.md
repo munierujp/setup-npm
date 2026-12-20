@@ -13,7 +13,7 @@ A GitHub Action to set up a specific version of npm from `package.json` or workf
 See [action.yml](action.yml) for the input and output definitions. All inputs are optional.
 
 ```yaml
-- uses: munierujp/setup-npm@v1
+- uses: munierujp/setup-npm@v2
   with:
     # An exact npm version skips reading package.json.
     # If omitted, the action reads packageManager from package.json.
@@ -42,7 +42,7 @@ steps:
   - uses: actions/setup-node@v7
     with:
       node-version: '24'
-  - uses: munierujp/setup-npm@v1
+  - uses: munierujp/setup-npm@v2
   - run: npm ci
 ```
 
@@ -51,7 +51,7 @@ steps:
 The `npm-version` input skips reading the file even if you also set `package-json-file`.
 
 ```yaml
-- uses: munierujp/setup-npm@v1
+- uses: munierujp/setup-npm@v2
   with:
     npm-version: '11.17.0'
 ```
@@ -74,10 +74,10 @@ Use a runner with Bash, Node.js and npm on PATH. The selected npm release must s
 
 The inputs and output follow semantic versioning. Breaking changes require a new major version.
 
-Using `@v1` follows updates to the `v1` tag. A full commit SHA selects the same commit until you change the SHA. This example pins setup-npm to [v1.0.0](https://github.com/munierujp/setup-npm/releases/tag/v1.0.0).
+Using `@v2` follows updates to the `v2` tag. A full commit SHA selects the same commit until you change the SHA. This example pins setup-npm to [v2.0.0](https://github.com/munierujp/setup-npm/releases/tag/v2.0.0).
 
 ```yaml
-- uses: munierujp/setup-npm@5849cc94819e8ae71ae86e21b460e187cd12b92e # v1.0.0
+- uses: munierujp/setup-npm@c2ab029995093fc2cbed6a752a174eea3e3c4377 # v2.0.0
 ```
 
 Set the npm version separately with `packageManager` or `npm-version`.
