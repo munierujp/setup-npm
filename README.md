@@ -5,7 +5,7 @@
 
 # setup-npm
 
-Select an exact npm version for the rest of a GitHub Actions job. The action installs npm in the runner's temporary directory and adds it to PATH. It leaves the bundled npm intact.
+Set up a specific version of npm in GitHub Actions. Specify the version in `package.json` or with the `npm-version` input.
 
 ## Usage
 
