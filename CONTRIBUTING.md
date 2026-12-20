@@ -8,10 +8,14 @@ Use the Node.js version in `.nvmrc` for development. With nvm, run these command
 nvm install
 nvm use
 npm ci
+npm run lint:lockfile
+npm run lint:secrets
 npm run lint
 npm run typecheck
 npm test
 ```
+
+The project saves exact dependency versions and disables install scripts. `npm run lint:lockfile` checks dependency sources and integrity metadata. `npm run lint:secrets` scans for accidentally committed secrets.
 
 `npm run lint` checks the implementation and tests with ESLint. `npm run typecheck` checks both the implementation and the tests in strict mode. `npm test` runs `npm run build` and tests the same JavaScript file the action runs.
 

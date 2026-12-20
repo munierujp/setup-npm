@@ -8,10 +8,14 @@
 nvm install
 nvm use
 npm ci
+npm run lint:lockfile
+npm run lint:secrets
 npm run lint
 npm run typecheck
 npm test
 ```
+
+開発依存はバージョンを固定し、インストール時のスクリプトを無効にしています。`npm run lint:lockfile` は依存パッケージの取得元と整合性情報を、`npm run lint:secrets` は秘密情報の混入を検査します。
 
 `npm run lint` は ESLint で実装とテストを検査します。`npm run typecheck` は実装とテストを `strict` モードで型チェックします。`npm test` は `npm run build` で JavaScript を生成し、アクションと同じファイルをテストします。
 

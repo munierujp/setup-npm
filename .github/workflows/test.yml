@@ -21,6 +21,8 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: npm ci --ignore-scripts
+      - run: npm run lint:lockfile
+      - run: npm run lint:secrets
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
