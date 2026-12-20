@@ -1,3 +1,6 @@
 {
-  "extends": ["config:best-practices"]
+  "extends": [
+    "github>munierujp/renovate-config"
+  ],
+  "labels": ["renovate"]
 }
