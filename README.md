@@ -14,23 +14,14 @@ Run this action after [actions/checkout](https://github.com/actions/checkout) an
 With no inputs, the action reads the npm version from `package.json` using the [default order of precedence](#version-precedence-in-auto-mode).
 
 ```yaml
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          package-manager-cache: false
-      - uses: munierujp/setup-npm@v1
-      - run: npm ci
-      - run: npm test
+steps:
+  - uses: actions/checkout@v7
+  - uses: actions/setup-node@v7
+    with:
+      node-version: '24'
+  - uses: munierujp/setup-npm@v1
+  - run: npm ci
 ```
-
-The example disables [automatic caching in `actions/setup-node`](https://github.com/actions/setup-node#caching-global-packages-data) because a strict `devEngines.packageManager` requirement can cause the bundled npm to fail during cache lookup, before this action runs.
 
 ## Version precedence in auto mode
 
@@ -51,10 +42,8 @@ Pin npm for a job. This input skips reading the manifest even when `package-json
 
 ```yaml
 - uses: munierujp/setup-npm@v1
-  id: npm
   with:
     npm-version: '11.17.0'
-- run: echo "Selected npm ${{ steps.npm.outputs.npm-version }}"
 ```
 
 ### 2. `packageManager`
@@ -81,6 +70,8 @@ Use this field in `package.json` to specify the npm version for development. Sup
   }
 }
 ```
+
+If the bundled npm fails the `devEngines.packageManager` check during [cache lookup](https://github.com/actions/setup-node#caching-global-packages-data), add `package-manager-cache: false` to the `with` block of `actions/setup-node`.
 
 ### 4. `engines.npm`
 
@@ -127,7 +118,7 @@ By default the action reads `package.json` at the workspace root. Use `package-j
 
 ## Output
 
-The `npm-version` output contains the verified version without the `npm@` prefix, for example `11.17.0`.
+The `npm-version` output contains the verified version without the `npm@` prefix, for example `11.17.0`. Set `id: npm` on the action step to access it as `${{ steps.npm.outputs.npm-version }}` in later steps.
 
 ## Requirements
 

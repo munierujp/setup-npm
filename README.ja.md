@@ -14,23 +14,14 @@ GitHub Actions のジョブで、後続のステップが使う npm のバージ
 入力を省略すると、[自動選択時の優先順位](#自動選択時の優先順位)に従って `package.json` から npm のバージョンを取得します。
 
 ```yaml
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          package-manager-cache: false
-      - uses: munierujp/setup-npm@v1
-      - run: npm ci
-      - run: npm test
+steps:
+  - uses: actions/checkout@v7
+  - uses: actions/setup-node@v7
+    with:
+      node-version: '24'
+  - uses: munierujp/setup-npm@v1
+  - run: npm ci
 ```
-
-この例では [`actions/setup-node` の自動キャッシュ](https://github.com/actions/setup-node#caching-global-packages-data)を無効にしています。同梱の npm が `devEngines.packageManager` の要件を満たさないと、このアクションの実行前にキャッシュの取得で失敗することがあるためです。
 
 ## 自動選択時の優先順位
 
@@ -51,10 +42,8 @@ jobs:
 
 ```yaml
 - uses: munierujp/setup-npm@v1
-  id: npm
   with:
     npm-version: '11.17.0'
-- run: echo "Selected npm ${{ steps.npm.outputs.npm-version }}"
 ```
 
 ### 2. `packageManager`
@@ -81,6 +70,8 @@ Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付け
   }
 }
 ```
+
+同梱の npm が `devEngines.packageManager` の要件を満たさず、[actions/setup-node のキャッシュ取得](https://github.com/actions/setup-node#caching-global-packages-data)で失敗する場合は、`actions/setup-node` の `with` に `package-manager-cache: false` を追加してください。
 
 ### 4. `engines.npm`
 
@@ -127,7 +118,7 @@ Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付け
 
 ## 出力
 
-出力 `npm-version` には、実際に選択された npm のバージョンが `11.17.0` のように `npm@` なしで入ります。
+出力 `npm-version` には、実際に選択された npm のバージョンが `11.17.0` のように `npm@` なしで入ります。ステップに `id: npm` を指定すると、後続のステップで `${{ steps.npm.outputs.npm-version }}` として参照できます。
 
 ## 動作要件
 
