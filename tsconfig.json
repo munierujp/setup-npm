@@ -1,0 +1,7 @@
+{
+  "extends": ["./tsconfig.base.json", "@tsconfig/bases/node-ts"],
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src/**/*.mts", "test/**/*.mts"]
+}

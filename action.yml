@@ -25,7 +25,7 @@ runs:
         NPM_VERSION_INPUT: ${{ inputs.npm-version }}
         PACKAGE_JSON_FILE: ${{ inputs.package-json-file }}
       run: |
-        version=$(node "$GITHUB_ACTION_PATH/version.mjs")
+        version=$(node "$GITHUB_ACTION_PATH/dist/version.mjs")
         prefix=$(node -p "require('node:fs').mkdtempSync(require('node:path').join(process.env.RUNNER_TEMP, 'setup-npm-'))")
         npm install --global --prefix "$prefix" --ignore-scripts --engine-strict --no-audit --no-fund "npm@$version"
         if [[ "$RUNNER_OS" == Windows ]]; then

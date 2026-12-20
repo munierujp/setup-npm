@@ -2,6 +2,18 @@
 
 # コントリビューションガイド
 
-Node.js 22、24、26 のいずれかを使用してください。リポジトリのルートで `node --test` を実行すると、テストが始まります。テストには Node.js の標準機能だけを使っているため、依存関係のインストールは不要です。
+開発には 開発には `.nvmrc` で指定した Node.js を使用してください。nvm を使う場合は、リポジトリのルートで次のコマンドを実行します。
+
+```sh
+nvm install
+nvm use
+npm ci
+npm run typecheck
+npm test
+```
+
+`npm run typecheck` は実装とテストを `strict` モードで型チェックします。`npm test` は `npm run build` で JavaScript を生成し、アクションと同じファイルをテストします。
+
+バージョンの取得・検証処理は `src/version.mts` を編集してください。生成された `dist/version.mjs` に変更があれば一緒にコミットしてください。CI はビルド結果とコミットされたファイルが一致するか確認します。
 
 プルリクエストのマージ先は `main` です。動作を変更する場合はテストを追加し、入力や出力を変更する場合は README を更新してください。CI では、このリポジトリのアクションを Linux、macOS、Windows でテストします。
