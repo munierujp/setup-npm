@@ -5,46 +5,63 @@
 
 # setup-npm
 
-Select an exact npm version for the rest of a GitHub Actions job. The action installs npm in the runner's temporary directory and adds it to PATH. It leaves the bundled npm intact and works without Corepack.
+Set up a specific version of npm in GitHub Actions. Specify the version in `package.json` or with the `npm-version` input.
 
-## Use the version in package.json
+## Usage
 
-Set `"packageManager": "npm@11.17.0"` in your project's package.json. Run this action after selecting a compatible Node.js version.
-
-```yaml
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-      - uses: munierujp/setup-npm@v1
-      - run: npm ci
-      - run: npm test
-```
-
-## Select a version explicitly
+See [action.yml](action.yml) for the input and output definitions. All inputs are optional.
 
 ```yaml
 - uses: munierujp/setup-npm@v1
-  id: npm
   with:
-    npm-version: '11.17.0'
-- run: echo "Selected npm ${{ steps.npm.outputs.npm-version }}"
+    # An exact npm version skips reading package.json.
+    # If omitted, the action reads packageManager from package.json.
+    npm-version: ''
+
+    # Path relative to the workspace root, such as apps/web/package.json.
+    # Defaults to package.json at the workspace root.
+    package-json-file: package.json
 ```
 
-## Inputs and output
+### Basic usage
 
-| Input | Default | Purpose |
-| --- | --- | --- |
-| `npm-version` | Read from the manifest | Exact version such as `11.17.0`. When supplied, the manifest is skipped. |
-| `package-json-file` | `package.json` | Path from the workspace root, for example `apps/web/package.json`. |
+Run this action after [actions/checkout](https://github.com/actions/checkout) and [actions/setup-node](https://github.com/actions/setup-node), before `npm ci`.
 
-The `npm-version` output contains the verified version without the `npm@` prefix. Both inputs accept only stable versions in X.Y.Z form as the version component. Ranges, tags, prereleases and integrity suffixes are unsupported.
+With no inputs, the action reads [`packageManager`](https://github.com/nodejs/corepack#when-authoring-packages) from `package.json` at the workspace root.
+
+```json
+{
+  "packageManager": "npm@11.17.0"
+}
+```
+
+```yaml
+steps:
+  - uses: actions/checkout@v7
+  - uses: actions/setup-node@v7
+    with:
+      node-version: '24'
+  - uses: munierujp/setup-npm@v1
+  - run: npm ci
+```
+
+### Specify the version in the workflow
+
+The `npm-version` input skips reading the file even if you also set `package-json-file`.
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    npm-version: '11.17.0'
+```
+
+### Supported version syntax
+
+Use an exact stable version in `X.Y.Z` format to get the same version on every run. Include the `npm@` prefix in `packageManager` and omit it in `npm-version`. Ranges, tags, prereleases and integrity suffixes are unsupported.
+
+### Output
+
+The `npm-version` output contains the verified version, for example `11.17.0`. Set `id: npm` on the action step to access it as `${{ steps.npm.outputs.npm-version }}` in later steps.
 
 ## Requirements
 
@@ -57,3 +74,7 @@ The inputs and output follow semantic versioning. Use `@v1` for compatible updat
 ## License
 
 [MIT](LICENSE)
+
+## Contributions
+
+See the [contributing guide](CONTRIBUTING.md) for development setup, testing and pull requests.
