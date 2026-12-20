@@ -24,6 +24,7 @@ See [action.yml](action.yml) for the input and output definitions. All inputs ar
     npm-version-source: devEngines.packageManager
 
     # Path relative to the workspace root.
+    # Defaults to package.json at the workspace root.
     package-json-file: package.json
 ```
 
@@ -31,7 +32,7 @@ See [action.yml](action.yml) for the input and output definitions. All inputs ar
 
 Run this action after [actions/checkout](https://github.com/actions/checkout) and [actions/setup-node](https://github.com/actions/setup-node), before `npm ci`.
 
-With no inputs, the action reads the npm version from `devEngines.packageManager.version` in `package.json`. Supply a single object with `name` set to `npm`. [npm documentation — `devEngines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#devengines)
+With no inputs, the action reads the npm version from `devEngines.packageManager.version` in `package.json` at the workspace root. Supply a single object with `name` set to `npm`. [npm documentation — `devEngines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#devengines)
 
 ```json
 {

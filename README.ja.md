@@ -24,6 +24,7 @@ GitHub Actions のジョブで、後続のステップが使う npm のバージ
     npm-version-source: devEngines.packageManager
 
     # ワークスペースのルートからの相対パスです。
+    # 省略すると、ワークスペース直下の package.json を参照します。
     package-json-file: package.json
 ```
 
@@ -31,7 +32,7 @@ GitHub Actions のジョブで、後続のステップが使う npm のバージ
 
 [actions/checkout](https://github.com/actions/checkout) でリポジトリを取得し、[actions/setup-node](https://github.com/actions/setup-node) で Node.js をセットアップした後、`npm ci` の前にこのアクションを実行します。
 
-入力を省略すると、`package.json` の `devEngines.packageManager.version` から npm のバージョンを取得します。`name` が `npm` のオブジェクトを1つ指定してください。[npm 公式ドキュメント — `devEngines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#devengines)
+入力を省略すると、ワークスペース直下の `package.json` の `devEngines.packageManager.version` から npm のバージョンを取得します。`name` が `npm` のオブジェクトを1つ指定してください。[npm 公式ドキュメント — `devEngines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#devengines)
 
 ```json
 {
