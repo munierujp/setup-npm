@@ -25,6 +25,12 @@ The project sets `min-release-age=7`, saves exact dependency versions and disabl
 
 `npm run lint` checks the implementation and tests with ESLint. `npm run typecheck` checks the implementation, tests and ESLint config in strict mode. `npm test` runs `npm run build` and tests the same JavaScript file the action runs.
 
+After building, run the following command to measure coverage of `dist/version.mjs`, the script the action runs. It prints a summary and writes `coverage.lcov`.
+
+```sh
+corepack npm run test:coverage
+```
+
 Edit `src/version.mts` to change version selection or validation. Commit any resulting changes to `dist/version.mjs` alongside the source. CI checks that the committed file matches the build output.
 
 Open a pull request against `main`. Include a test for behavior changes and update the README when inputs or outputs change. CI exercises the local action on Linux, macOS and Windows.

@@ -13,13 +13,13 @@ const script = fileURLToPath(new URL('../dist/version.mjs', import.meta.url))
  * @param t - Test context for workspace cleanup.
  * @param version - Explicit npm version, or an empty string to read the manifest.
  * @param manifest - Raw file contents. Omit to simulate a missing file.
+ * @param file - Manifest path input. Leave empty to use package.json.
  * @returns The exit status and captured output of the script.
  */
-function resolve (t: TestContext, version: string, manifest?: string) {
+function resolve (t: TestContext, version: string, manifest?: string, file = '') {
   const cwd = mkdtempSync(path.join(tmpdir(), 'setup-npm-test-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
-  const file = 'nested package.json'
-  if (manifest !== undefined) writeFileSync(path.join(cwd, file), manifest)
+  if (manifest !== undefined) writeFileSync(path.join(cwd, file || 'package.json'), manifest)
   return spawnSync(process.execPath, [script], {
     cwd,
     encoding: 'utf8',
@@ -27,8 +27,14 @@ function resolve (t: TestContext, version: string, manifest?: string) {
   })
 }
 
-test('reads the requested manifest', t => {
+test('reads package.json when both inputs are omitted', t => {
   const result = resolve(t, '', '{"packageManager":"npm@11.17.0"}')
+  assert.equal(result.status, 0)
+  assert.equal(result.stdout.trim(), '11.17.0')
+})
+
+test('reads the requested manifest', t => {
+  const result = resolve(t, '', '{"packageManager":"npm@11.17.0"}', 'nested package.json')
   assert.equal(result.status, 0)
   assert.equal(result.stdout.trim(), '11.17.0')
 })
