@@ -25,7 +25,7 @@ The project sets `min-release-age=7`, saves exact dependency versions and disabl
 
 `npm run lint` checks the implementation and tests with ESLint. `npm run typecheck` checks the implementation, tests, ESLint config and lockfile-lint config in strict mode. `npm test` runs `npm run build` and tests the same JavaScript file the action runs.
 
-After building, run the following command to measure coverage of `dist/version.mjs`, the script the action runs. It prints a summary and writes `coverage.lcov`.
+After building, run the following command to measure coverage of `dist/version.mjs`, the script the action runs. It prints a summary and regenerates the README badge. Commit any changes to `.github/coverage.svg` alongside your code.
 
 ```sh
 corepack npm run test:coverage

@@ -25,7 +25,7 @@ corepack npm test
 
 `npm run lint` は ESLint で実装とテストを検査します。`npm run typecheck` は実装、テスト、ESLint と lockfile-lint の設定を `strict` モードで型チェックします。`npm test` は `npm run build` で JavaScript を生成し、アクションと同じファイルをテストします。
 
-カバレッジを確認するには、ビルド後に次のコマンドを実行します。アクションが実行する `dist/version.mjs` の結果を端末に表示し、`coverage.lcov` に保存します。
+カバレッジを確認するには、ビルド後に次のコマンドを実行します。アクションが実行する `dist/version.mjs` の結果を端末に表示し、README のバッジを更新します。`.github/coverage.svg` に変更があれば一緒にコミットしてください。
 
 ```sh
 corepack npm run test:coverage

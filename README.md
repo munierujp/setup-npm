@@ -2,7 +2,7 @@
 
 [![actionlint](https://github.com/munierujp/setup-npm/actions/workflows/actionlint.yml/badge.svg)](https://github.com/munierujp/setup-npm/actions/workflows/actionlint.yml)
 [![Test](https://github.com/munierujp/setup-npm/actions/workflows/test.yml/badge.svg)](https://github.com/munierujp/setup-npm/actions/workflows/test.yml)
-[![Codecov](https://codecov.io/gh/munierujp/setup-npm/branch/main/graph/badge.svg)](https://app.codecov.io/gh/munierujp/setup-npm/branch/main)
+[![Line coverage](.github/coverage.svg)](https://github.com/munierujp/setup-npm/actions/workflows/test.yml?query=branch%3Amain)
 
 # setup-npm
 
