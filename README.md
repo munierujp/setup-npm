@@ -18,8 +18,8 @@ See [action.yml](action.yml) for the input and output definitions. All inputs ar
     # An explicit version takes precedence over both inputs below.
     npm-version: ''
 
-    # Choose auto, packageManager, devEngines.packageManager or engines.npm.
-    npm-version-source: auto
+    # Choose packageManager, devEngines.packageManager or engines.npm.
+    npm-version-source: packageManager
 
     # Path relative to the workspace root.
     package-json-file: package.json
@@ -29,7 +29,7 @@ See [action.yml](action.yml) for the input and output definitions. All inputs ar
 
 Run this action after [actions/checkout](https://github.com/actions/checkout) and [actions/setup-node](https://github.com/actions/setup-node), before `npm ci`.
 
-With no inputs, the action reads the npm version from `package.json` using the [default order of precedence](#version-precedence-in-auto-mode).
+With no inputs, the action reads the npm version from `packageManager` in `package.json`.
 
 ```yaml
 steps:
@@ -49,20 +49,19 @@ Only exact stable versions in `X.Y.Z` format are accepted. Ranges, tags, prerele
 
 The `npm-version` output contains the verified version without the `npm@` prefix, for example `11.17.0`. Set `id: npm` on the action step to access it as `${{ steps.npm.outputs.npm-version }}` in later steps.
 
-## Version precedence in auto mode
+## Choose the npm version
 
-The action checks these four sources in order and uses the first version it finds. If the selected value is invalid, the action fails without trying the next source.
+Use `npm-version-source` to choose which field to read from `package.json`.
 
-| Priority | Source | Example |
-| --- | --- | --- |
-| 1 | `npm-version` input | `11.17.0` |
-| 2 | `packageManager` | `npm@11.17.0` |
-| 3 | `devEngines.packageManager.version` | `11.17.0` |
-| 4 | `engines.npm` | `11.17.0` |
+| `npm-version-source` | Field in `package.json` |
+| --- | --- |
+| `packageManager` (default) | `packageManager` |
+| `devEngines.packageManager` | `devEngines.packageManager.version` |
+| `engines.npm` | `engines.npm` |
 
-For example, if `packageManager` is `npm@11.17.0`, `devEngines.packageManager.version` is `>=11.10.0`, and `engines.npm` is `>=10`, the action selects `11.17.0`. With only `engines.npm: ">=10"`, it fails. If no version is specified, it also fails.
+If the selected field is missing or invalid, the action fails without checking other fields. An explicit `npm-version` always takes precedence and skips reading the file.
 
-### 1. `npm-version`
+### `npm-version`
 
 Pin npm for a job. This input skips reading the manifest even when `package-json-file` is also set. It does not change the requirements npm enforces on later commands.
 
@@ -72,7 +71,7 @@ Pin npm for a job. This input skips reading the manifest even when `package-json
     npm-version: '11.17.0'
 ```
 
-### 2. `packageManager`
+### `packageManager`
 
 Use this field to share a pin with Corepack. Include the `npm@` prefix. A different package manager causes an error. [Corepack documentation — `packageManager`](https://github.com/nodejs/corepack#when-authoring-packages)
 
@@ -82,9 +81,15 @@ Use this field to share a pin with Corepack. Include the `npm@` prefix. A differ
 }
 ```
 
-### 3. `devEngines.packageManager.version`
+### `devEngines.packageManager.version`
 
-Use this field in `package.json` to specify the npm version for development. Supply a single object with `name` set to `npm`. In `auto` mode, the action checks the next source if the object omits `version`. [npm documentation — `devEngines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#devengines)
+Use this field in `package.json` to specify the npm version for development. Supply a single object with `name` set to `npm`. [npm documentation — `devEngines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#devengines)
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    npm-version-source: devEngines.packageManager
+```
 
 ```json
 {
@@ -99,9 +104,15 @@ Use this field in `package.json` to specify the npm version for development. Sup
 
 If the bundled npm fails the `devEngines.packageManager` check during [cache lookup](https://github.com/actions/setup-node#caching-global-packages-data), add `package-manager-cache: false` to the `with` block of `actions/setup-node`.
 
-### 4. `engines.npm`
+### `engines.npm`
 
-If your package already declares a single supported npm version, the action can use it as a fallback. This field also declares compatibility for package consumers. To keep a range here, pin npm using a higher priority source. [npm documentation — `engines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#engines)
+This field declares npm compatibility for package consumers. To keep a range such as `>=11.10.0` here, pin npm using another field or the `npm-version` input. [npm documentation — `engines`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#engines)
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    npm-version-source: engines.npm
+```
 
 ```json
 {
@@ -111,32 +122,9 @@ If your package already declares a single supported npm version, the action can 
 }
 ```
 
-## Advanced usage
+## Choose a package.json in a monorepo
 
-### Choose a version source
-
-Use `npm-version-source` to choose which field to read from `package.json`.
-
-| Value | Behavior |
-| --- | --- |
-| `auto` (default) | Follow the [default order of precedence](#version-precedence-in-auto-mode). |
-| `packageManager` | Read the version from `npm@X.Y.Z` in `packageManager`. |
-| `devEngines.packageManager` | Read `version` from the object with `name` set to `npm`. |
-| `engines.npm` | Read the version from `engines.npm`. |
-
-For example, select the development version even when the project also sets `packageManager`.
-
-```yaml
-- uses: munierujp/setup-npm@v1
-  with:
-    npm-version-source: devEngines.packageManager
-```
-
-If the selected field is missing or invalid, the action fails without checking other fields. An explicit `npm-version` always takes precedence and skips reading the file.
-
-### Choose a package.json in a monorepo
-
-By default the action reads `package.json` at the workspace root. Use `package-json-file` to read the same fields from another file. This does not change the working directory of later steps.
+By default the action reads `package.json` at the workspace root. Use `package-json-file` to read the selected field from another file. This does not change the working directory of later steps.
 
 ```yaml
 - uses: munierujp/setup-npm@v1

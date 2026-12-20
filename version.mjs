@@ -8,53 +8,34 @@ function exactVersion (value, source) {
   return value
 }
 
-const sources = ['packageManager', 'devEngines.packageManager', 'engines.npm']
+function requestedVersion () {
+  const input = process.env.NPM_VERSION_INPUT
+  if (input) return exactVersion(input, 'npm-version')
 
-function versionFrom (manifest, source) {
+  const source = process.env.NPM_VERSION_SOURCE || 'packageManager'
+  const file = process.env.PACKAGE_JSON_FILE || 'package.json'
+  const manifest = JSON.parse(readFileSync(file, 'utf8'))
+
   switch (source) {
     case 'packageManager': {
       const value = manifest.packageManager
-      if (value === undefined) return
       if (typeof value !== 'string' || !value.startsWith('npm@')) {
-        throw new Error('Expected packageManager to be npm@X.Y.Z.')
+        throw new Error(`Expected packageManager to be npm@X.Y.Z in ${file}.`)
       }
       return exactVersion(value.slice(4), source)
     }
     case 'devEngines.packageManager': {
       const manager = manifest.devEngines?.packageManager
-      if (manager === undefined) return
       if (manager?.name !== 'npm') {
         throw new Error('Expected devEngines.packageManager to be an object with name "npm".')
       }
-      if (manager.version === undefined) return
       return exactVersion(manager.version, 'devEngines.packageManager.version')
     }
-    case 'engines.npm': {
-      const value = manifest.engines?.npm
-      if (value === undefined) return
-      return exactVersion(value, source)
-    }
+    case 'engines.npm':
+      return exactVersion(manifest.engines?.npm, source)
+    default:
+      throw new Error('Expected npm-version-source to be packageManager, devEngines.packageManager or engines.npm.')
   }
-}
-
-function requestedVersion () {
-  const input = process.env.NPM_VERSION_INPUT
-  if (input) return exactVersion(input, 'npm-version')
-
-  const source = process.env.NPM_VERSION_SOURCE || 'auto'
-  if (source !== 'auto' && !sources.includes(source)) {
-    throw new Error(`Expected npm-version-source to be auto or one of: ${sources.join(', ')}.`)
-  }
-
-  const file = process.env.PACKAGE_JSON_FILE || 'package.json'
-  const manifest = JSON.parse(readFileSync(file, 'utf8'))
-  const candidates = source === 'auto' ? sources : [source]
-  for (const candidate of candidates) {
-    const version = versionFrom(manifest, candidate)
-    if (version !== undefined) return version
-  }
-
-  throw new Error(`No npm version found in ${file}. Checked: ${candidates.join(', ')}.`)
 }
 
 try {

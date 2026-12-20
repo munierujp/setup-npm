@@ -9,9 +9,9 @@ inputs:
     description: Exact npm version. Overrides all package.json settings.
     required: false
   npm-version-source:
-    description: Choose auto, packageManager, devEngines.packageManager or engines.npm. Ignored when npm-version is set.
+    description: Choose packageManager, devEngines.packageManager or engines.npm. Ignored when npm-version is set.
     required: false
-    default: auto
+    default: packageManager
   package-json-file:
     description: Path to the package.json containing the npm version.
     required: false
