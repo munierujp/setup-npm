@@ -9,7 +9,7 @@ inputs:
     description: Exact npm version. Overrides all package.json settings.
     required: false
   package-json-file:
-    description: Path to the package.json to read in order of precedence (devEngines.packageManager.version, packageManager, engines.npm).
+    description: Path to the package.json to read in order of precedence (packageManager, devEngines.packageManager.version, engines.npm).
     required: false
     default: package.json
 outputs:

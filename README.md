@@ -37,11 +37,11 @@ The first specified version wins. Only exact stable versions such as `11.17.0` a
 | Priority | Source | Example |
 | --- | --- | --- |
 | 1 | `npm-version` input | `11.17.0` |
-| 2 | `devEngines.packageManager.version` | `11.17.0` |
-| 3 | `packageManager` | `npm@11.17.0` |
+| 2 | `packageManager` | `npm@11.17.0` |
+| 3 | `devEngines.packageManager.version` | `11.17.0` |
 | 4 | `engines.npm` | `11.17.0` |
 
-For example, if `packageManager` is `npm@11.17.0` and `engines.npm` is `>=10`, the action selects `11.17.0`. With only `engines.npm: ">=10"`, it fails. If no version is specified, it also fails.
+For example, if `packageManager` is `npm@11.17.0`, `devEngines.packageManager.version` is `>=11.10.0`, and `engines.npm` is `>=10`, the action selects `11.17.0`. With only `engines.npm: ">=10"`, it fails. If no version is specified, it also fails.
 
 ### 1. `npm-version`
 
@@ -55,7 +55,17 @@ Pin npm for a job. This input skips reading the manifest even when `package-json
 - run: echo "Selected npm ${{ steps.npm.outputs.npm-version }}"
 ```
 
-### 2. `devEngines.packageManager.version`
+### 2. `packageManager`
+
+Use this field to share a pin with Corepack. Include the `npm@` prefix. A different package manager causes an error.
+
+```json
+{
+  "packageManager": "npm@11.17.0"
+}
+```
+
+### 3. `devEngines.packageManager.version`
 
 Use this field in `package.json` to specify the npm version for development. Supply a single object with `name` set to `npm`. If the object omits `version`, the action checks the next source.
 
@@ -67,16 +77,6 @@ Use this field in `package.json` to specify the npm version for development. Sup
       "version": "11.17.0"
     }
   }
-}
-```
-
-### 3. `packageManager`
-
-Use this field to share a pin with Corepack. Include the `npm@` prefix. A different package manager causes an error.
-
-```json
-{
-  "packageManager": "npm@11.17.0"
 }
 ```
 

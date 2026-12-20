@@ -14,6 +14,14 @@ function requestedVersion () {
 
   const file = process.env.PACKAGE_JSON_FILE || 'package.json'
   const { devEngines, packageManager, engines } = JSON.parse(readFileSync(file, 'utf8'))
+
+  if (packageManager !== undefined) {
+    if (typeof packageManager !== 'string' || !packageManager.startsWith('npm@')) {
+      throw new Error('Expected packageManager to be npm@X.Y.Z.')
+    }
+    return exactVersion(packageManager.slice(4), 'packageManager')
+  }
+
   const manager = devEngines?.packageManager
   if (manager !== undefined) {
     if (manager?.name !== 'npm') {
@@ -22,13 +30,6 @@ function requestedVersion () {
     if (manager.version !== undefined) {
       return exactVersion(manager.version, 'devEngines.packageManager.version')
     }
-  }
-
-  if (packageManager !== undefined) {
-    if (typeof packageManager !== 'string' || !packageManager.startsWith('npm@')) {
-      throw new Error('Expected packageManager to be npm@X.Y.Z.')
-    }
-    return exactVersion(packageManager.slice(4), 'packageManager')
   }
 
   if (engines?.npm !== undefined) return exactVersion(engines.npm, 'engines.npm')

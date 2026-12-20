@@ -37,11 +37,11 @@ jobs:
 | 優先順位 | 指定箇所 | 指定例 |
 | --- | --- | --- |
 | 1 | `npm-version`（アクションの入力） | `11.17.0` |
-| 2 | `devEngines.packageManager.version` | `11.17.0` |
-| 3 | `packageManager` | `npm@11.17.0` |
+| 2 | `packageManager` | `npm@11.17.0` |
+| 3 | `devEngines.packageManager.version` | `11.17.0` |
 | 4 | `engines.npm` | `11.17.0` |
 
-例えば、`packageManager` が `npm@11.17.0` で `engines.npm` が `>=10` なら、`11.17.0` を使います。`engines.npm` の `>=10` しかない場合や、どこにもバージョンがない場合はエラーになります。
+例えば、`packageManager` が `npm@11.17.0`、`devEngines.packageManager.version` が `>=11.10.0`、`engines.npm` が `>=10` なら、`11.17.0` を使います。`engines.npm` の `>=10` しかない場合や、どこにもバージョンがない場合はエラーになります。
 
 ### 1. `npm-version`
 
@@ -55,7 +55,17 @@ jobs:
 - run: echo "Selected npm ${{ steps.npm.outputs.npm-version }}"
 ```
 
-### 2. `devEngines.packageManager.version`
+### 2. `packageManager`
+
+Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付けて記載します。別のパッケージマネージャーを指定するとエラーになります。
+
+```json
+{
+  "packageManager": "npm@11.17.0"
+}
+```
+
+### 3. `devEngines.packageManager.version`
 
 開発時に使う npm のバージョンを `package.json` で指定します。`name` が `npm` のオブジェクトを1つ指定してください。`version` を省略すると、次の候補を確認します。
 
@@ -67,16 +77,6 @@ jobs:
       "version": "11.17.0"
     }
   }
-}
-```
-
-### 3. `packageManager`
-
-Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付けて記載します。別のパッケージマネージャーを指定するとエラーになります。
-
-```json
-{
-  "packageManager": "npm@11.17.0"
 }
 ```
 

@@ -62,21 +62,25 @@ test('selects the first configured version in priority order', t => {
   }
 
   check('11.18.0', '11.18.0')
-  check('', '11.17.0')
-  delete manifest.devEngines.packageManager.version
   check('', '11.12.1')
   delete manifest.packageManager
+  check('', '11.17.0')
+  delete manifest.devEngines.packageManager.version
   check('', '10.9.9')
 })
 
 test('ignores lower priority ranges when an exact version wins', t => {
-  const result = resolve(t, '', '{"packageManager":"npm@11.17.0","engines":{"npm":">=10"}}')
+  const result = resolve(t, '', JSON.stringify({
+    packageManager: 'npm@11.17.0',
+    devEngines: { packageManager: { name: 'npm', version: '>=11.10.0' } },
+    engines: { npm: '>=10' }
+  }))
   assert.equal(result.status, 0, result.stderr)
   assert.equal(result.stdout.trim(), '11.17.0')
 })
 
 test('reports invalid sources without silently choosing a lower priority version', t => {
-  const fallback = { packageManager: 'npm@11.17.0', engines: { npm: '10.9.9' } }
+  const fallback = { engines: { npm: '10.9.9' } }
   for (const [manifest, source] of [
     [{ ...fallback, devEngines: { packageManager: { name: 'npm', version: '^11' } } }, 'devEngines.packageManager.version'],
     [{ ...fallback, devEngines: { packageManager: { name: 'pnpm', version: '10.0.0' } } }, 'devEngines.packageManager'],
