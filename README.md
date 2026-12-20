@@ -9,7 +9,9 @@ Select an exact npm version for the rest of a GitHub Actions job. The action ins
 
 ## Quick start
 
-Choose one of the version sources below. For example, set `"packageManager": "npm@11.17.0"` in `package.json`. Run this action after [actions/checkout](https://github.com/actions/checkout) checks out the repository and [actions/setup-node](https://github.com/actions/setup-node) selects Node.js.
+Run this action after [actions/checkout](https://github.com/actions/checkout) and [actions/setup-node](https://github.com/actions/setup-node), before `npm ci`.
+
+With no inputs, the action reads the npm version from `package.json` using the [default order of precedence](#version-precedence-in-auto-mode).
 
 ```yaml
 jobs:
@@ -30,30 +32,9 @@ jobs:
 
 The example disables [automatic caching in `actions/setup-node`](https://github.com/actions/setup-node#caching-global-packages-data) because a strict `devEngines.packageManager` requirement can cause the bundled npm to fail during cache lookup, before this action runs.
 
-## Choose a version source
-
-Use `npm-version-source` to choose which field to read from `package.json`.
-
-| Value | Behavior |
-| --- | --- |
-| `auto` (default) | Follow the precedence table below. |
-| `packageManager` | Read the version from `npm@X.Y.Z` in `packageManager`. |
-| `devEngines.packageManager` | Read `version` from the object with `name` set to `npm`. |
-| `engines.npm` | Read the version from `engines.npm`. |
-
-For example, select the development version even when the project also sets `packageManager`.
-
-```yaml
-- uses: munierujp/setup-npm@v1
-  with:
-    npm-version-source: devEngines.packageManager
-```
-
-If the selected field is missing or invalid, the action fails without checking other fields. An explicit `npm-version` always takes precedence and skips reading the file.
-
 ## Version precedence in auto mode
 
-The first specified version wins. Only exact stable versions such as `11.17.0` are accepted. If the selected value is invalid, the action fails without trying the next source. Ranges, tags, prereleases and integrity suffixes are unsupported.
+By default, the action checks these four sources in order and uses the first version it finds. Only exact stable versions in `X.Y.Z` format are accepted. If the selected value is invalid, the action fails without trying the next source. Ranges, tags, prereleases and integrity suffixes are unsupported.
 
 | Priority | Source | Example |
 | --- | --- | --- |
@@ -112,6 +93,27 @@ If your package already declares a single supported npm version, the action can 
   }
 }
 ```
+
+## Choose a version source
+
+Use `npm-version-source` to choose which field to read from `package.json`.
+
+| Value | Behavior |
+| --- | --- |
+| `auto` (default) | Follow the [default order of precedence](#version-precedence-in-auto-mode). |
+| `packageManager` | Read the version from `npm@X.Y.Z` in `packageManager`. |
+| `devEngines.packageManager` | Read `version` from the object with `name` set to `npm`. |
+| `engines.npm` | Read the version from `engines.npm`. |
+
+For example, select the development version even when the project also sets `packageManager`.
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    npm-version-source: devEngines.packageManager
+```
+
+If the selected field is missing or invalid, the action fails without checking other fields. An explicit `npm-version` always takes precedence and skips reading the file.
 
 ## Choose a package.json in a monorepo
 

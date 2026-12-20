@@ -9,7 +9,9 @@ GitHub Actions のジョブで、後続のステップが使う npm のバージ
 
 ## 使い方
 
-以下の4通りのいずれかで npm のバージョンを指定します。例えば、`package.json` に `"packageManager": "npm@11.17.0"` を設定します。[actions/checkout](https://github.com/actions/checkout) でリポジトリを取得し、[actions/setup-node](https://github.com/actions/setup-node) で Node.js をセットアップしてから、このアクションを実行します。
+[actions/checkout](https://github.com/actions/checkout) でリポジトリを取得し、[actions/setup-node](https://github.com/actions/setup-node) で Node.js をセットアップした後、`npm ci` の前にこのアクションを実行します。
+
+入力を省略すると、[自動選択時の優先順位](#自動選択時の優先順位)に従って `package.json` から npm のバージョンを取得します。
 
 ```yaml
 jobs:
@@ -30,30 +32,9 @@ jobs:
 
 この例では [`actions/setup-node` の自動キャッシュ](https://github.com/actions/setup-node#caching-global-packages-data)を無効にしています。同梱の npm が `devEngines.packageManager` の要件を満たさないと、このアクションの実行前にキャッシュの取得で失敗することがあるためです。
 
-## バージョンの参照先を選ぶ
-
-`npm-version-source` で、`package.json` のどのフィールドから npm のバージョンを取得するかを選べます。
-
-| 指定値 | 動作 |
-| --- | --- |
-| `auto`（既定） | 下表の優先順位で自動選択します。 |
-| `packageManager` | `packageManager` の `npm@X.Y.Z` から取得します。 |
-| `devEngines.packageManager` | `name` が `npm` のオブジェクトの `version` を使います。 |
-| `engines.npm` | `engines.npm` に指定されたバージョンを使います。 |
-
-例えば、`packageManager` も設定されているプロジェクトで、開発用のバージョンを選ぶには次のように指定します。
-
-```yaml
-- uses: munierujp/setup-npm@v1
-  with:
-    npm-version-source: devEngines.packageManager
-```
-
-参照先を明示した場合、そのフィールドに有効なバージョンがなければエラーになります。他のフィールドは参照しません。`npm-version` も指定した場合は直接指定した値を優先し、ファイルを読みません。
-
 ## 自動選択時の優先順位
 
-表の上から順に確認し、最初に指定されているバージョンを使います。`11.17.0` のような安定版の完全なバージョンだけを指定できます。選ばれた値が不正な場合は、次の候補を試さずにエラーで終了します。バージョン範囲、タグ、プレリリース版、末尾にハッシュを付けた指定には対応していません。
+既定では、次の4か所を上から順に確認し、最初に見つかったバージョンを使います。指定できるのは `X.Y.Z` 形式の安定版だけです。選ばれた値が不正な場合は、次の候補を試さずにエラーで終了します。バージョン範囲、タグ、プレリリース版、末尾にハッシュを付けた指定には対応していません。
 
 | 優先順位 | 指定箇所 | 指定例 |
 | --- | --- | --- |
@@ -112,6 +93,27 @@ Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付け
   }
 }
 ```
+
+## バージョンの参照先を選ぶ
+
+`npm-version-source` で、`package.json` のどのフィールドから npm のバージョンを取得するかを選べます。
+
+| 指定値 | 動作 |
+| --- | --- |
+| `auto`（既定） | [既定の優先順位](#自動選択時の優先順位)で選択します。 |
+| `packageManager` | `packageManager` の `npm@X.Y.Z` から取得します。 |
+| `devEngines.packageManager` | `name` が `npm` のオブジェクトの `version` を使います。 |
+| `engines.npm` | `engines.npm` に指定されたバージョンを使います。 |
+
+例えば、`packageManager` も設定されているプロジェクトで、開発用のバージョンを選ぶには次のように指定します。
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    npm-version-source: devEngines.packageManager
+```
+
+参照先を明示した場合、そのフィールドに有効なバージョンがなければエラーになります。他のフィールドは参照しません。`npm-version` も指定した場合は直接指定した値を優先し、ファイルを読みません。
 
 ## モノレポで参照する package.json を指定する
 
