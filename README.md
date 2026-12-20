@@ -30,7 +30,28 @@ jobs:
 
 The example disables automatic caching in `actions/setup-node` because a strict `devEngines.packageManager` requirement can cause the bundled npm to fail during cache lookup, before this action runs.
 
-## Version precedence
+## Choose a version source
+
+Use `npm-version-source` to choose which field to read from `package.json`.
+
+| Value | Behavior |
+| --- | --- |
+| `auto` (default) | Follow the precedence table below. |
+| `packageManager` | Read the version from `npm@X.Y.Z` in `packageManager`. |
+| `devEngines.packageManager` | Read `version` from the object with `name` set to `npm`. |
+| `engines.npm` | Read the version from `engines.npm`. |
+
+For example, select the development version even when the project also sets `packageManager`.
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    npm-version-source: devEngines.packageManager
+```
+
+If the selected field is missing or invalid, the action fails without checking other fields. An explicit `npm-version` always takes precedence and skips reading the file.
+
+## Version precedence in auto mode
 
 The first specified version wins. Only exact stable versions such as `11.17.0` are accepted. If the selected value is invalid, the action fails without trying the next source. Ranges, tags, prereleases and integrity suffixes are unsupported.
 
@@ -67,7 +88,7 @@ Use this field to share a pin with Corepack. Include the `npm@` prefix. A differ
 
 ### 3. `devEngines.packageManager.version`
 
-Use this field in `package.json` to specify the npm version for development. Supply a single object with `name` set to `npm`. If the object omits `version`, the action checks the next source.
+Use this field in `package.json` to specify the npm version for development. Supply a single object with `name` set to `npm`. In `auto` mode, the action checks the next source if the object omits `version`.
 
 ```json
 {

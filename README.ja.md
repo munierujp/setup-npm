@@ -30,7 +30,28 @@ jobs:
 
 この例では `actions/setup-node` の自動キャッシュを無効にしています。同梱の npm が `devEngines.packageManager` の要件を満たさないと、このアクションの実行前にキャッシュの取得で失敗することがあるためです。
 
-## バージョン指定の優先順位
+## バージョンの参照先を選ぶ
+
+`npm-version-source` で、`package.json` のどのフィールドから npm のバージョンを取得するかを選べます。
+
+| 指定値 | 動作 |
+| --- | --- |
+| `auto`（既定） | 下表の優先順位で自動選択します。 |
+| `packageManager` | `packageManager` の `npm@X.Y.Z` から取得します。 |
+| `devEngines.packageManager` | `name` が `npm` のオブジェクトの `version` を使います。 |
+| `engines.npm` | `engines.npm` に指定されたバージョンを使います。 |
+
+例えば、`packageManager` も設定されているプロジェクトで、開発用のバージョンを選ぶには次のように指定します。
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    npm-version-source: devEngines.packageManager
+```
+
+参照先を明示した場合、そのフィールドに有効なバージョンがなければエラーになります。他のフィールドは参照しません。`npm-version` も指定した場合は直接指定した値を優先し、ファイルを読みません。
+
+## 自動選択時の優先順位
 
 表の上から順に確認し、最初に指定されているバージョンを使います。`11.17.0` のような安定版の完全なバージョンだけを指定できます。選ばれた値が不正な場合は、次の候補を試さずにエラーで終了します。バージョン範囲、タグ、プレリリース版、末尾にハッシュを付けた指定には対応していません。
 
@@ -67,7 +88,7 @@ Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付け
 
 ### 3. `devEngines.packageManager.version`
 
-開発時に使う npm のバージョンを `package.json` で指定します。`name` が `npm` のオブジェクトを1つ指定してください。`version` を省略すると、次の候補を確認します。
+開発時に使う npm のバージョンを `package.json` で指定します。`name` が `npm` のオブジェクトを1つ指定してください。`auto` では `version` を省略すると次の候補を確認します。
 
 ```json
 {

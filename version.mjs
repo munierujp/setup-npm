@@ -8,33 +8,53 @@ function exactVersion (value, source) {
   return value
 }
 
+const sources = ['packageManager', 'devEngines.packageManager', 'engines.npm']
+
+function versionFrom (manifest, source) {
+  switch (source) {
+    case 'packageManager': {
+      const value = manifest.packageManager
+      if (value === undefined) return
+      if (typeof value !== 'string' || !value.startsWith('npm@')) {
+        throw new Error('Expected packageManager to be npm@X.Y.Z.')
+      }
+      return exactVersion(value.slice(4), source)
+    }
+    case 'devEngines.packageManager': {
+      const manager = manifest.devEngines?.packageManager
+      if (manager === undefined) return
+      if (manager?.name !== 'npm') {
+        throw new Error('Expected devEngines.packageManager to be an object with name "npm".')
+      }
+      if (manager.version === undefined) return
+      return exactVersion(manager.version, 'devEngines.packageManager.version')
+    }
+    case 'engines.npm': {
+      const value = manifest.engines?.npm
+      if (value === undefined) return
+      return exactVersion(value, source)
+    }
+  }
+}
+
 function requestedVersion () {
   const input = process.env.NPM_VERSION_INPUT
   if (input) return exactVersion(input, 'npm-version')
 
+  const source = process.env.NPM_VERSION_SOURCE || 'auto'
+  if (source !== 'auto' && !sources.includes(source)) {
+    throw new Error(`Expected npm-version-source to be auto or one of: ${sources.join(', ')}.`)
+  }
+
   const file = process.env.PACKAGE_JSON_FILE || 'package.json'
-  const { devEngines, packageManager, engines } = JSON.parse(readFileSync(file, 'utf8'))
-
-  if (packageManager !== undefined) {
-    if (typeof packageManager !== 'string' || !packageManager.startsWith('npm@')) {
-      throw new Error('Expected packageManager to be npm@X.Y.Z.')
-    }
-    return exactVersion(packageManager.slice(4), 'packageManager')
+  const manifest = JSON.parse(readFileSync(file, 'utf8'))
+  const candidates = source === 'auto' ? sources : [source]
+  for (const candidate of candidates) {
+    const version = versionFrom(manifest, candidate)
+    if (version !== undefined) return version
   }
 
-  const manager = devEngines?.packageManager
-  if (manager !== undefined) {
-    if (manager?.name !== 'npm') {
-      throw new Error('Expected devEngines.packageManager to be an object with name "npm".')
-    }
-    if (manager.version !== undefined) {
-      return exactVersion(manager.version, 'devEngines.packageManager.version')
-    }
-  }
-
-  if (engines?.npm !== undefined) return exactVersion(engines.npm, 'engines.npm')
-
-  throw new Error(`Set npm-version or specify devEngines.packageManager.version, packageManager or engines.npm in ${file}.`)
+  throw new Error(`No npm version found in ${file}. Checked: ${candidates.join(', ')}.`)
 }
 
 try {

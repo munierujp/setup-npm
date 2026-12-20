@@ -8,8 +8,12 @@ inputs:
   npm-version:
     description: Exact npm version. Overrides all package.json settings.
     required: false
+  npm-version-source:
+    description: Choose auto, packageManager, devEngines.packageManager or engines.npm. Ignored when npm-version is set.
+    required: false
+    default: auto
   package-json-file:
-    description: Path to the package.json to read in order of precedence (packageManager, devEngines.packageManager.version, engines.npm).
+    description: Path to the package.json containing the npm version.
     required: false
     default: package.json
 outputs:
@@ -23,6 +27,7 @@ runs:
       shell: bash
       env:
         NPM_VERSION_INPUT: ${{ inputs.npm-version }}
+        NPM_VERSION_SOURCE: ${{ inputs.npm-version-source }}
         PACKAGE_JSON_FILE: ${{ inputs.package-json-file }}
       run: |
         version=$(node "$GITHUB_ACTION_PATH/version.mjs")

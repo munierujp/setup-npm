@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 const script = fileURLToPath(new URL('../version.mjs', import.meta.url))
 
-function resolve (t, version, manifest) {
+function resolve (t, version, manifest, source = '') {
   const cwd = mkdtempSync(join(tmpdir(), 'setup-npm-test-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const file = 'nested package.json'
@@ -16,7 +16,7 @@ function resolve (t, version, manifest) {
   return spawnSync(process.execPath, [script], {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, NPM_VERSION_INPUT: version, PACKAGE_JSON_FILE: file }
+    env: { ...process.env, NPM_VERSION_INPUT: version, NPM_VERSION_SOURCE: source, PACKAGE_JSON_FILE: file }
   })
 }
 
@@ -94,4 +94,48 @@ test('reports invalid sources without silently choosing a lower priority version
     assert.equal(result.stdout, '')
     assert.ok(result.stderr.includes(source), result.stderr)
   }
+})
+
+test('selects only the requested source in a custom manifest', t => {
+  const manifest = JSON.stringify({
+    packageManager: 'npm@11.17.0',
+    devEngines: { packageManager: { name: 'npm', version: '11.12.1' } },
+    engines: { npm: '10.9.9' }
+  })
+  for (const [source, expected] of [
+    ['auto', '11.17.0'],
+    ['packageManager', '11.17.0'],
+    ['devEngines.packageManager', '11.12.1'],
+    ['engines.npm', '10.9.9']
+  ]) {
+    const result = resolve(t, '', manifest, source)
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout.trim(), expected)
+  }
+})
+
+test('an explicit version bypasses source selection and file access', t => {
+  const result = resolve(t, '11.17.0', undefined, 'engines.npm')
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout.trim(), '11.17.0')
+})
+
+test('a missing or invalid selected source never falls back', t => {
+  for (const [source, manifest] of [
+    ['packageManager', { engines: { npm: '11.17.0' } }],
+    ['devEngines.packageManager', { packageManager: 'npm@11.17.0', devEngines: { packageManager: { name: 'npm' } } }],
+    ['engines.npm', { packageManager: 'npm@11.17.0' }],
+    ['engines.npm', { packageManager: 'npm@11.17.0', engines: { npm: '>=10' } }]
+  ]) {
+    const result = resolve(t, '', JSON.stringify(manifest), source)
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout, '')
+    assert.ok(result.stderr.includes(source), result.stderr)
+  }
+})
+
+test('rejects an unknown source even when the manifest contains a pin', t => {
+  const result = resolve(t, '', '{"packageManager":"npm@11.17.0"}', 'engines.node')
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /npm-version-source/)
 })
