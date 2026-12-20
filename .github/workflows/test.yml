@@ -19,7 +19,7 @@ jobs:
           - node: '22'
             source: engines.npm
           - node: '26'
-            source: devEngines.packageManager
+            source: packageManager
           - os: windows-latest
             node: '24'
           - os: macos-latest
@@ -42,17 +42,21 @@ jobs:
         run: |
           case "${{ matrix.node }}" in
             22) echo '{"private":true,"packageManager":"npm@11.12.1","engines":{"npm":"11.17.0"}}' ;;
-            24) echo '{"private":true,"packageManager":"npm@11.17.0"}' ;;
-            26) echo '{"private":true,"devEngines":{"packageManager":{"name":"npm","version":"11.17.0"}}}' ;;
+            26) echo '{"private":true,"packageManager":"npm@11.17.0"}' ;;
+            24) echo '{"private":true,"devEngines":{"packageManager":{"name":"npm","version":"11.17.0"}}}' ;;
           esac > package.json
           echo '{"lockfileVersion":3,"packages":{"":{}}}' > package-lock.json
       - uses: ./
-        id: manifest
+        if: matrix.source == ''
+        id: default-source
+      - uses: ./
+        if: matrix.source != ''
+        id: selected-source
         with:
-          npm-version-source: ${{ matrix.source || 'packageManager' }}
+          npm-version-source: ${{ matrix.source }}
       - name: Check the default manifest, output and child processes
         env:
-          SELECTED: ${{ steps.manifest.outputs.npm-version }}
+          SELECTED: ${{ steps.default-source.outputs.npm-version || steps.selected-source.outputs.npm-version }}
         run: |
           test "$SELECTED" = 11.17.0
           test "$(npm --version)" = "$SELECTED"

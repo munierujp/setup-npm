@@ -12,7 +12,7 @@ function requestedVersion () {
   const input = process.env.NPM_VERSION_INPUT
   if (input) return exactVersion(input, 'npm-version')
 
-  const source = process.env.NPM_VERSION_SOURCE || 'packageManager'
+  const source = process.env.NPM_VERSION_SOURCE || 'devEngines.packageManager'
   const file = process.env.PACKAGE_JSON_FILE || 'package.json'
   const manifest = JSON.parse(readFileSync(file, 'utf8'))
 
@@ -34,7 +34,7 @@ function requestedVersion () {
     case 'engines.npm':
       return exactVersion(manifest.engines?.npm, source)
     default:
-      throw new Error('Expected npm-version-source to be packageManager, devEngines.packageManager or engines.npm.')
+      throw new Error('Expected npm-version-source to be devEngines.packageManager, packageManager or engines.npm.')
   }
 }
 
