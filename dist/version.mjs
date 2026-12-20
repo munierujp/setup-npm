@@ -1,4 +1,8 @@
 import { readFileSync } from 'node:fs';
+/**
+ * Read the selected manifest only when no explicit version was supplied.
+ * @returns The requested version without the package manager prefix, before validation.
+ */
 function requestedVersion() {
     const input = process.env['NPM_VERSION_INPUT'];
     if (input)
@@ -19,9 +23,10 @@ try {
     if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
         throw new Error('Expected an exact npm version such as 11.17.0.');
     }
-    console.log(version);
+    process.stdout.write(`${version}\n`);
 }
 catch (error) {
-    console.error('setup-npm:', error instanceof Error ? error.message : String(error));
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`setup-npm: ${message}\n`);
     process.exitCode = 1;
 }

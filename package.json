@@ -4,11 +4,14 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc",
-    "test": "npm run build && node --test test/version.test.mts"
+    "test": "npm run build && node --test test/version.test.mts",
+    "lint": "eslint ."
   },
   "devDependencies": {
+    "@munierujp/eslint-config": "33.1.0",
     "@tsconfig/bases": "1.0.31",
     "@types/node": "22.20.8",
+    "eslint": "10.17.0",
     "typescript": "5.9.3"
   }
 }

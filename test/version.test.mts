@@ -2,17 +2,24 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import path from 'node:path'
 import { test, type TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const script = fileURLToPath(new URL('../dist/version.mjs', import.meta.url))
 
+/**
+ * Run the distributed script in an isolated workspace.
+ * @param t - Test context for workspace cleanup.
+ * @param version - Explicit npm version, or an empty string to read the manifest.
+ * @param manifest - Raw file contents. Omit to simulate a missing file.
+ * @returns The exit status and captured output of the script.
+ */
 function resolve (t: TestContext, version: string, manifest?: string) {
-  const cwd = mkdtempSync(join(tmpdir(), 'setup-npm-test-'))
+  const cwd = mkdtempSync(path.join(tmpdir(), 'setup-npm-test-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const file = 'nested package.json'
-  if (manifest !== undefined) writeFileSync(join(cwd, file), manifest)
+  if (manifest !== undefined) writeFileSync(path.join(cwd, file), manifest)
   return spawnSync(process.execPath, [script], {
     cwd,
     encoding: 'utf8',
