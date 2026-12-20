@@ -69,7 +69,17 @@ Use a runner with Bash, Node.js and npm on PATH. The selected npm release must s
 
 ## Versioning
 
-The inputs and output follow semantic versioning. Use `@v1` for compatible updates or pin a release commit for reproducible workflows. Breaking changes require a new major version.
+The inputs and output follow semantic versioning. Breaking changes require a new major version.
+
+Using `@v1` follows updates to the `v1` tag. A full commit SHA selects the same commit until you change the SHA. This example pins setup-npm to [v1.0.0](https://github.com/munierujp/setup-npm/releases/tag/v1.0.0).
+
+```yaml
+- uses: munierujp/setup-npm@5849cc94819e8ae71ae86e21b460e187cd12b92e # v1.0.0
+```
+
+Set the npm version separately with `packageManager` or `npm-version`.
+
+If you cannot use a workflow dependency lockfile, GitHub recommends [pinning actions to a full-length commit SHA](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions).
 
 ## License
 
