@@ -23,7 +23,7 @@ See [action.yml](action.yml) for the input and output definitions. All inputs ar
     # Choose devEngines.packageManager, packageManager or engines.npm.
     npm-version-source: devEngines.packageManager
 
-    # Path relative to the workspace root.
+    # Path relative to the workspace root, such as apps/web/package.json.
     # Defaults to package.json at the workspace root.
     package-json-file: package.json
 ```
@@ -120,16 +120,6 @@ This field declares npm compatibility for package consumers. To keep a range suc
     "npm": "11.17.0"
   }
 }
-```
-
-## Choose a package.json in a monorepo
-
-By default the action reads `package.json` at the workspace root. Use `package-json-file` to read the selected field from another file. This does not change the working directory of later steps.
-
-```yaml
-- uses: munierujp/setup-npm@v2
-  with:
-    package-json-file: apps/web/package.json
 ```
 
 ## Requirements

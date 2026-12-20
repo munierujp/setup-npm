@@ -23,7 +23,7 @@ GitHub Actions のジョブで、後続のステップが使う npm のバージ
     # devEngines.packageManager、packageManager、engines.npm から選択します。
     npm-version-source: devEngines.packageManager
 
-    # ワークスペースのルートからの相対パスです。
+    # apps/web/package.json のように、ワークスペースのルートからの相対パスで指定します。
     # 省略すると、ワークスペース直下の package.json を参照します。
     package-json-file: package.json
 ```
@@ -120,16 +120,6 @@ Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付け
     "npm": "11.17.0"
   }
 }
-```
-
-## モノレポで参照する package.json を指定する
-
-既定ではワークスペース直下の `package.json` を参照します。`package-json-file` で別のファイルを指定できます。後続ステップの作業ディレクトリは変わりません。
-
-```yaml
-- uses: munierujp/setup-npm@v2
-  with:
-    package-json-file: apps/web/package.json
 ```
 
 ## 動作要件
