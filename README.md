@@ -9,8 +9,6 @@ Set up a specific version of npm in GitHub Actions. Specify the version in `pack
 
 ## Usage
 
-> These examples target the upcoming `@v2` release. In `@v1`, the default source is `packageManager`.
-
 See [action.yml](action.yml) for the input and output definitions. All inputs are optional.
 
 ```yaml

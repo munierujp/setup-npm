@@ -9,8 +9,6 @@ GitHub Actions で指定したバージョンの npm をセットアップしま
 
 ## 使い方
 
-> 以下は次期リリース `@v2` 向けの例です。`@v1` の既定の参照先は `packageManager` です。
-
 入力と出力の定義は [action.yml](action.yml) を参照してください。すべての入力は省略できます。
 
 ```yaml
