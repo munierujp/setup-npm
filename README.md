@@ -7,9 +7,9 @@
 
 Select an exact npm version for the rest of a GitHub Actions job. The action installs npm in the runner's temporary directory and adds it to PATH. It leaves the bundled npm intact and works without Corepack.
 
-## Use the version in package.json
+## Quick start
 
-Set `"packageManager": "npm@11.17.0"` in your project's package.json. Run this action after selecting a compatible Node.js version.
+Choose one of the version sources below. For example, set `"packageManager": "npm@11.17.0"` in `package.json` and run this action after selecting Node.js.
 
 ```yaml
 jobs:
@@ -22,12 +22,30 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+          package-manager-cache: false
       - uses: munierujp/setup-npm@v1
       - run: npm ci
       - run: npm test
 ```
 
-## Select a version explicitly
+The example disables automatic caching in `actions/setup-node` because a strict `devEngines.packageManager` requirement can cause the bundled npm to fail during cache lookup, before this action runs.
+
+## Version precedence
+
+The first specified version wins. Only exact stable versions such as `11.17.0` are accepted. If the selected value is invalid, the action fails without trying the next source. Ranges, tags, prereleases and integrity suffixes are unsupported.
+
+| Priority | Source | Example |
+| --- | --- | --- |
+| 1 | `npm-version` input | `11.17.0` |
+| 2 | `devEngines.packageManager.version` | `11.17.0` |
+| 3 | `packageManager` | `npm@11.17.0` |
+| 4 | `engines.npm` | `11.17.0` |
+
+For example, if `packageManager` is `npm@11.17.0` and `engines.npm` is `>=10`, the action selects `11.17.0`. With only `engines.npm: ">=10"`, it fails. If no version is specified, it also fails.
+
+### 1. `npm-version`
+
+Pin npm for a job. This input skips reading the manifest even when `package-json-file` is also set. It does not change the requirements npm enforces on later commands.
 
 ```yaml
 - uses: munierujp/setup-npm@v1
@@ -37,14 +55,56 @@ jobs:
 - run: echo "Selected npm ${{ steps.npm.outputs.npm-version }}"
 ```
 
-## Inputs and output
+### 2. `devEngines.packageManager.version`
 
-| Input | Default | Purpose |
-| --- | --- | --- |
-| `npm-version` | Read from the manifest | Exact version such as `11.17.0`. When supplied, the manifest is skipped. |
-| `package-json-file` | `package.json` | Path from the workspace root, for example `apps/web/package.json`. |
+Use this field in `package.json` to specify the npm version for development. Supply a single object with `name` set to `npm`. If the object omits `version`, the action checks the next source.
 
-The `npm-version` output contains the verified version without the `npm@` prefix. Both inputs accept only stable versions in X.Y.Z form as the version component. Ranges, tags, prereleases and integrity suffixes are unsupported.
+```json
+{
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": "11.17.0"
+    }
+  }
+}
+```
+
+### 3. `packageManager`
+
+Use this field to share a pin with Corepack. Include the `npm@` prefix. A different package manager causes an error.
+
+```json
+{
+  "packageManager": "npm@11.17.0"
+}
+```
+
+### 4. `engines.npm`
+
+If your package already declares a single supported npm version, the action can use it as a fallback. This field also declares compatibility for package consumers. To keep a range here, pin npm using a higher priority source.
+
+```json
+{
+  "engines": {
+    "npm": "11.17.0"
+  }
+}
+```
+
+## Choose a package.json in a monorepo
+
+By default the action reads `package.json` at the workspace root. Use `package-json-file` to read the same fields from another file. This does not change the working directory of later steps.
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    package-json-file: apps/web/package.json
+```
+
+## Output
+
+The `npm-version` output contains the verified version without the `npm@` prefix, for example `11.17.0`.
 
 ## Requirements
 

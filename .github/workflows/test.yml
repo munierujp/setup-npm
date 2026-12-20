@@ -36,7 +36,11 @@ jobs:
       - run: node --test
       - name: Prepare a project
         run: |
-          echo '{"private":true,"packageManager":"npm@11.17.0"}' > package.json
+          case "${{ matrix.node }}" in
+            22) echo '{"private":true,"engines":{"npm":"11.17.0"}}' ;;
+            24) echo '{"private":true,"packageManager":"npm@11.17.0"}' ;;
+            26) echo '{"private":true,"devEngines":{"packageManager":{"name":"npm","version":"11.17.0"}}}' ;;
+          esac > package.json
           echo '{"lockfileVersion":3,"packages":{"":{}}}' > package-lock.json
       - uses: ./
         id: manifest

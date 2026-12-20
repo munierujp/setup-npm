@@ -7,9 +7,9 @@
 
 GitHub Actions のジョブで、後続のステップが使う npm のバージョンを指定できます。ランナーの一時ディレクトリに npm をインストールし、実行ファイルの場所を `PATH` に追加します。Node.js に同梱された npm はそのまま残り、Corepack も不要です。
 
-## package.json で指定したバージョンを使う
+## 使い方
 
-プロジェクトの `package.json` に `"packageManager": "npm@11.17.0"` を設定します。指定した npm に対応する Node.js をセットアップしてから、このアクションを実行します。
+以下の4通りのいずれかで npm のバージョンを指定します。例えば、`package.json` に `"packageManager": "npm@11.17.0"` を設定して、Node.js のセットアップ後にこのアクションを実行します。
 
 ```yaml
 jobs:
@@ -22,12 +22,30 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+          package-manager-cache: false
       - uses: munierujp/setup-npm@v1
       - run: npm ci
       - run: npm test
 ```
 
-## ワークフローでバージョンを指定する
+この例では `actions/setup-node` の自動キャッシュを無効にしています。同梱の npm が `devEngines.packageManager` の要件を満たさないと、このアクションの実行前にキャッシュの取得で失敗することがあるためです。
+
+## バージョン指定の優先順位
+
+表の上から順に確認し、最初に指定されているバージョンを使います。`11.17.0` のような安定版の完全なバージョンだけを指定できます。選ばれた値が不正な場合は、次の候補を試さずにエラーで終了します。バージョン範囲、タグ、プレリリース版、末尾にハッシュを付けた指定には対応していません。
+
+| 優先順位 | 指定箇所 | 指定例 |
+| --- | --- | --- |
+| 1 | `npm-version`（アクションの入力） | `11.17.0` |
+| 2 | `devEngines.packageManager.version` | `11.17.0` |
+| 3 | `packageManager` | `npm@11.17.0` |
+| 4 | `engines.npm` | `11.17.0` |
+
+例えば、`packageManager` が `npm@11.17.0` で `engines.npm` が `>=10` なら、`11.17.0` を使います。`engines.npm` の `>=10` しかない場合や、どこにもバージョンがない場合はエラーになります。
+
+### 1. `npm-version`
+
+ジョブごとに npm のバージョンを固定します。`package-json-file` も指定した場合はファイルは読みません。後続のコマンドで npm 自身が行う要件の検査には影響しません。
 
 ```yaml
 - uses: munierujp/setup-npm@v1
@@ -37,16 +55,56 @@ jobs:
 - run: echo "Selected npm ${{ steps.npm.outputs.npm-version }}"
 ```
 
-## 入力と出力
+### 2. `devEngines.packageManager.version`
 
-| 入力 | 既定値 | 説明 |
-| --- | --- | --- |
-| `npm-version` | `package.json` の `packageManager` から取得 | `11.17.0` のようにバージョンを指定します。指定すると `package.json` は読み込みません。 |
-| `package-json-file` | `package.json` | `apps/web/package.json` のように、ワークスペースのルートからの相対パスを指定します。 |
+開発時に使う npm のバージョンを `package.json` で指定します。`name` が `npm` のオブジェクトを1つ指定してください。`version` を省略すると、次の候補を確認します。
+
+```json
+{
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": "11.17.0"
+    }
+  }
+}
+```
+
+### 3. `packageManager`
+
+Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付けて記載します。別のパッケージマネージャーを指定するとエラーになります。
+
+```json
+{
+  "packageManager": "npm@11.17.0"
+}
+```
+
+### 4. `engines.npm`
+
+パッケージが対応する npm を1つのバージョンに限定している場合は、この指定を最後の候補として使えます。このフィールドはパッケージ利用者にも対応バージョンを示します。範囲指定を維持したい場合は、優先順位の高い別の方法で npm を固定してください。
+
+```json
+{
+  "engines": {
+    "npm": "11.17.0"
+  }
+}
+```
+
+## モノレポで参照する package.json を指定する
+
+既定ではワークスペース直下の `package.json` を参照します。`package-json-file` で別のファイルを指定しても、各フィールドの優先順位は同じです。後続ステップの作業ディレクトリは変わりません。
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    package-json-file: apps/web/package.json
+```
+
+## 出力
 
 出力 `npm-version` には、実際に選択された npm のバージョンが `11.17.0` のように `npm@` なしで入ります。
-
-`npm-version` と `packageManager` のどちらで指定する場合も、バージョンには `X.Y.Z` 形式の安定版を使用してください。バージョン範囲、タグ、プレリリース版、末尾に整合性検証用のハッシュを付けた指定には対応していません。
 
 ## 動作要件
 

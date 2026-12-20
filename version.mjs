@@ -1,23 +1,43 @@
 import { readFileSync } from 'node:fs'
 
+function exactVersion (value, source) {
+  // Accept only exact registry releases. Never pass a URL, tag or range to npm.
+  if (typeof value !== 'string' || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value)) {
+    throw new Error(`Expected an exact npm version such as 11.17.0 in ${source}.`)
+  }
+  return value
+}
+
 function requestedVersion () {
-  if (process.env.NPM_VERSION_INPUT) return process.env.NPM_VERSION_INPUT
+  const input = process.env.NPM_VERSION_INPUT
+  if (input) return exactVersion(input, 'npm-version')
 
   const file = process.env.PACKAGE_JSON_FILE || 'package.json'
-  const { packageManager } = JSON.parse(readFileSync(file, 'utf8'))
-  if (typeof packageManager !== 'string' || !packageManager.startsWith('npm@')) {
-    throw new Error('Set packageManager to npm@X.Y.Z or provide the npm-version input.')
+  const { devEngines, packageManager, engines } = JSON.parse(readFileSync(file, 'utf8'))
+  const manager = devEngines?.packageManager
+  if (manager !== undefined) {
+    if (manager?.name !== 'npm') {
+      throw new Error('Expected devEngines.packageManager to be an object with name "npm".')
+    }
+    if (manager.version !== undefined) {
+      return exactVersion(manager.version, 'devEngines.packageManager.version')
+    }
   }
-  return packageManager.slice(4)
+
+  if (packageManager !== undefined) {
+    if (typeof packageManager !== 'string' || !packageManager.startsWith('npm@')) {
+      throw new Error('Expected packageManager to be npm@X.Y.Z.')
+    }
+    return exactVersion(packageManager.slice(4), 'packageManager')
+  }
+
+  if (engines?.npm !== undefined) return exactVersion(engines.npm, 'engines.npm')
+
+  throw new Error(`Set npm-version or specify devEngines.packageManager.version, packageManager or engines.npm in ${file}.`)
 }
 
 try {
-  const version = requestedVersion()
-  // Accept only exact registry releases. Never pass a URL, tag or range to npm.
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
-    throw new Error('Expected an exact npm version such as 11.17.0.')
-  }
-  console.log(version)
+  console.log(requestedVersion())
 } catch (error) {
   console.error('setup-npm:', error.message)
   process.exitCode = 1

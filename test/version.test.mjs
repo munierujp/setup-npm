@@ -48,3 +48,46 @@ test('rejects ranges, malformed versions, URLs and extra arguments', t => {
     assert.equal(result.stdout, '')
   }
 })
+
+test('selects the first configured version in priority order', t => {
+  const manifest = {
+    devEngines: { packageManager: { name: 'npm', version: '11.17.0' } },
+    packageManager: 'npm@11.12.1',
+    engines: { npm: '10.9.9' }
+  }
+  function check (input, expected) {
+    const result = resolve(t, input, JSON.stringify(manifest))
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout.trim(), expected)
+  }
+
+  check('11.18.0', '11.18.0')
+  check('', '11.17.0')
+  delete manifest.devEngines.packageManager.version
+  check('', '11.12.1')
+  delete manifest.packageManager
+  check('', '10.9.9')
+})
+
+test('ignores lower priority ranges when an exact version wins', t => {
+  const result = resolve(t, '', '{"packageManager":"npm@11.17.0","engines":{"npm":">=10"}}')
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout.trim(), '11.17.0')
+})
+
+test('reports invalid sources without silently choosing a lower priority version', t => {
+  const fallback = { packageManager: 'npm@11.17.0', engines: { npm: '10.9.9' } }
+  for (const [manifest, source] of [
+    [{ ...fallback, devEngines: { packageManager: { name: 'npm', version: '^11' } } }, 'devEngines.packageManager.version'],
+    [{ ...fallback, devEngines: { packageManager: { name: 'pnpm', version: '10.0.0' } } }, 'devEngines.packageManager'],
+    [{ ...fallback, packageManager: 'npm@latest' }, 'packageManager'],
+    [{ ...fallback, packageManager: 'yarn@4.0.0' }, 'packageManager'],
+    [{ engines: { npm: '>=10' } }, 'engines.npm'],
+    [{ engines: { npm: ['11.17.0'] } }, 'engines.npm']
+  ]) {
+    const result = resolve(t, '', JSON.stringify(manifest))
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout, '')
+    assert.ok(result.stderr.includes(source), result.stderr)
+  }
+})

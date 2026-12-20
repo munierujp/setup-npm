@@ -6,10 +6,10 @@ branding:
   color: red
 inputs:
   npm-version:
-    description: Exact npm version. Overrides the packageManager field.
+    description: Exact npm version. Overrides all package.json settings.
     required: false
   package-json-file:
-    description: Path to the package.json containing packageManager.
+    description: Path to the package.json to read in order of precedence (devEngines.packageManager.version, packageManager, engines.npm).
     required: false
     default: package.json
 outputs:
