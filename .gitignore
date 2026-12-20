@@ -1,0 +1,6 @@
+# https://github.com/github/gitignore/blob/main/Node.gitignore
+node_modules/
+coverage/
+*.log
+.env
+.DS_Store

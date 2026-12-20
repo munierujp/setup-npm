@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+const script = fileURLToPath(new URL('../version.mjs', import.meta.url))
+
+function resolve (t, version, manifest) {
+  const cwd = mkdtempSync(join(tmpdir(), 'setup-npm-test-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const file = 'nested package.json'
+  if (manifest !== undefined) writeFileSync(join(cwd, file), manifest)
+  return spawnSync(process.execPath, [script], {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, NPM_VERSION_INPUT: version, PACKAGE_JSON_FILE: file }
+  })
+}
+
+test('reads the requested manifest', t => {
+  const result = resolve(t, '', '{"packageManager":"npm@11.17.0"}')
+  assert.equal(result.status, 0)
+  assert.equal(result.stdout.trim(), '11.17.0')
+})
+
+test('explicit input skips reading the manifest', t => {
+  const result = resolve(t, '10.9.9')
+  assert.equal(result.status, 0)
+  assert.equal(result.stdout.trim(), '10.9.9')
+})
+
+test('rejects missing, invalid or non-npm manifests', t => {
+  for (const manifest of [undefined, '{', '{}', '{"packageManager":"pnpm@10.0.0"}', '{"packageManager":"npm@latest"}']) {
+    const result = resolve(t, '', manifest)
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout, '')
+    assert.match(result.stderr, /setup-npm:/)
+  }
+})
+
+test('rejects ranges, malformed versions, URLs and extra arguments', t => {
+  for (const version of ['^11.0.0', '11', '01.2.3', '11.2.3\nfoo=bar', 'latest', 'https://example.org', '11.0.0 --force']) {
+    const result = resolve(t, version)
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout, '')
+  }
+})

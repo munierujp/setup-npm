@@ -1,0 +1,60 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: ['22', '24', '26']
+        include:
+          - os: windows-latest
+            node: '24'
+          - os: macos-latest
+            node: '24'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: node --test
+      - name: Prepare a project
+        run: |
+          echo '{"private":true,"packageManager":"npm@11.17.0"}' > package.json
+          echo '{"lockfileVersion":3,"packages":{"":{}}}' > package-lock.json
+      - uses: ./
+        id: manifest
+      - name: Check the default manifest, output and child processes
+        env:
+          SELECTED: ${{ steps.manifest.outputs.npm-version }}
+        run: |
+          test "$SELECTED" = 11.17.0
+          test "$(npm --version)" = "$SELECTED"
+          node -e "require('node:assert').strictEqual(require('node:child_process').execSync('npm --version').toString().trim(), process.env.SELECTED)"
+          npm ci --ignore-scripts
+      - uses: ./
+        id: explicit
+        with:
+          npm-version: '11.12.1'
+      - name: Check the override in a later step
+        env:
+          SELECTED: ${{ steps.explicit.outputs.npm-version }}
+        run: |
+          test "$SELECTED" = 11.12.1
+          test "$(npm --version)" = "$SELECTED"
