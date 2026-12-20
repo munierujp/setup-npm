@@ -6,7 +6,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "test": "npm run build && node --test test/version.test.mts",
-    "lint": "eslint .",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "lint:lockfile": "lockfile-lint",
     "lint:secrets": "secretlint \"**/*\""
   },
