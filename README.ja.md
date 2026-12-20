@@ -6,7 +6,7 @@
 
 # setup-npm
 
-GitHub Actions で指定したバージョンの npm をセットアップします。バージョンは `package.json` またはアクションの入力で指定できます。
+`package.json` またはワークフローの入力から、指定したバージョンの npm をセットアップする GitHub Action です。
 
 ## 使い方
 
