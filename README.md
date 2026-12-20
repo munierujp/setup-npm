@@ -7,7 +7,25 @@
 
 Select an exact npm version for the rest of a GitHub Actions job. The action installs npm in the runner's temporary directory and adds it to PATH. It leaves the bundled npm intact and works without Corepack.
 
-## Quick start
+## Usage
+
+See [action.yml](action.yml) for the input and output definitions. All inputs are optional.
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    # Exact npm version. Leave empty to read package.json.
+    # An explicit version takes precedence over both inputs below.
+    npm-version: ''
+
+    # Choose auto, packageManager, devEngines.packageManager or engines.npm.
+    npm-version-source: auto
+
+    # Path relative to the workspace root.
+    package-json-file: package.json
+```
+
+### Basic usage
 
 Run this action after [actions/checkout](https://github.com/actions/checkout) and [actions/setup-node](https://github.com/actions/setup-node), before `npm ci`.
 
@@ -23,9 +41,17 @@ steps:
   - run: npm ci
 ```
 
+### Supported version syntax
+
+Only exact stable versions in `X.Y.Z` format are accepted. Ranges, tags, prereleases and integrity suffixes are unsupported.
+
+### Output
+
+The `npm-version` output contains the verified version without the `npm@` prefix, for example `11.17.0`. Set `id: npm` on the action step to access it as `${{ steps.npm.outputs.npm-version }}` in later steps.
+
 ## Version precedence in auto mode
 
-By default, the action checks these four sources in order and uses the first version it finds. Only exact stable versions in `X.Y.Z` format are accepted. If the selected value is invalid, the action fails without trying the next source. Ranges, tags, prereleases and integrity suffixes are unsupported.
+The action checks these four sources in order and uses the first version it finds. If the selected value is invalid, the action fails without trying the next source.
 
 | Priority | Source | Example |
 | --- | --- | --- |
@@ -85,7 +111,9 @@ If your package already declares a single supported npm version, the action can 
 }
 ```
 
-## Choose a version source
+## Advanced usage
+
+### Choose a version source
 
 Use `npm-version-source` to choose which field to read from `package.json`.
 
@@ -106,7 +134,7 @@ For example, select the development version even when the project also sets `pac
 
 If the selected field is missing or invalid, the action fails without checking other fields. An explicit `npm-version` always takes precedence and skips reading the file.
 
-## Choose a package.json in a monorepo
+### Choose a package.json in a monorepo
 
 By default the action reads `package.json` at the workspace root. Use `package-json-file` to read the same fields from another file. This does not change the working directory of later steps.
 
@@ -115,10 +143,6 @@ By default the action reads `package.json` at the workspace root. Use `package-j
   with:
     package-json-file: apps/web/package.json
 ```
-
-## Output
-
-The `npm-version` output contains the verified version without the `npm@` prefix, for example `11.17.0`. Set `id: npm` on the action step to access it as `${{ steps.npm.outputs.npm-version }}` in later steps.
 
 ## Requirements
 
@@ -131,3 +155,7 @@ The inputs and output follow semantic versioning. Use `@v1` for compatible updat
 ## License
 
 [MIT](LICENSE)
+
+## Contributions
+
+See the [contributing guide](CONTRIBUTING.md) for development setup, testing and pull requests.

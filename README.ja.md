@@ -9,6 +9,24 @@ GitHub Actions のジョブで、後続のステップが使う npm のバージ
 
 ## 使い方
 
+入力と出力の定義は [action.yml](action.yml) を参照してください。すべての入力は省略できます。
+
+```yaml
+- uses: munierujp/setup-npm@v1
+  with:
+    # npm の完全なバージョン。空欄の場合は package.json から取得します。
+    # 指定すると、以下の2つの入力より優先されます。
+    npm-version: ''
+
+    # auto、packageManager、devEngines.packageManager、engines.npm から選択します。
+    npm-version-source: auto
+
+    # ワークスペースのルートからの相対パスです。
+    package-json-file: package.json
+```
+
+### 基本の使い方
+
 [actions/checkout](https://github.com/actions/checkout) でリポジトリを取得し、[actions/setup-node](https://github.com/actions/setup-node) で Node.js をセットアップした後、`npm ci` の前にこのアクションを実行します。
 
 入力を省略すると、[自動選択時の優先順位](#自動選択時の優先順位)に従って `package.json` から npm のバージョンを取得します。
@@ -23,9 +41,17 @@ steps:
   - run: npm ci
 ```
 
+### 指定できるバージョンの形式
+
+指定できるのは `X.Y.Z` 形式の安定版だけです。バージョン範囲、タグ、プレリリース版、末尾にハッシュを付けた指定には対応していません。
+
+### 出力
+
+出力 `npm-version` には、実際に選択された npm のバージョンが `11.17.0` のように `npm@` なしで入ります。ステップに `id: npm` を指定すると、後続のステップで `${{ steps.npm.outputs.npm-version }}` として参照できます。
+
 ## 自動選択時の優先順位
 
-既定では、次の4か所を上から順に確認し、最初に見つかったバージョンを使います。指定できるのは `X.Y.Z` 形式の安定版だけです。選ばれた値が不正な場合は、次の候補を試さずにエラーで終了します。バージョン範囲、タグ、プレリリース版、末尾にハッシュを付けた指定には対応していません。
+次の4か所を上から順に確認し、最初に見つかったバージョンを使います。選ばれた値が不正な場合は、次の候補を試さずにエラーで終了します。
 
 | 優先順位 | 指定箇所 | 指定例 |
 | --- | --- | --- |
@@ -85,7 +111,9 @@ Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付け
 }
 ```
 
-## バージョンの参照先を選ぶ
+## 応用例
+
+### バージョンの参照先を選ぶ
 
 `npm-version-source` で、`package.json` のどのフィールドから npm のバージョンを取得するかを選べます。
 
@@ -106,7 +134,7 @@ Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付け
 
 参照先を明示した場合、そのフィールドに有効なバージョンがなければエラーになります。他のフィールドは参照しません。`npm-version` も指定した場合は直接指定した値を優先し、ファイルを読みません。
 
-## モノレポで参照する package.json を指定する
+### モノレポで参照する package.json を指定する
 
 既定ではワークスペース直下の `package.json` を参照します。`package-json-file` で別のファイルを指定しても、各フィールドの優先順位は同じです。後続ステップの作業ディレクトリは変わりません。
 
@@ -115,10 +143,6 @@ Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付け
   with:
     package-json-file: apps/web/package.json
 ```
-
-## 出力
-
-出力 `npm-version` には、実際に選択された npm のバージョンが `11.17.0` のように `npm@` なしで入ります。ステップに `id: npm` を指定すると、後続のステップで `${{ steps.npm.outputs.npm-version }}` として参照できます。
 
 ## 動作要件
 
@@ -133,3 +157,7 @@ Corepack と同じ指定を使う場合は、`package.json` に `npm@` を付け
 ## ライセンス
 
 [MIT](LICENSE)
+
+## コントリビューション
+
+開発環境の準備、テストの実行方法、プルリクエストの手順は[コントリビューションガイド](CONTRIBUTING.ja.md)を参照してください。
