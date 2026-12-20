@@ -23,9 +23,9 @@ corepack npm test
 
 The project sets `min-release-age=7`, saves exact dependency versions and disables install scripts in `.npmrc`. `npm run lint:lockfile` checks dependency sources and integrity metadata. `npm run lint:secrets` scans for accidentally committed secrets.
 
-`npm run lint` checks the implementation and tests with ESLint. `npm run typecheck` checks the implementation, tests, ESLint config and lockfile-lint config in strict mode. `npm test` runs `npm run build` and tests the same JavaScript file the action runs.
+`npm run lint` checks the implementation and tests with ESLint. `npm run typecheck` checks the implementation, tests and ESLint config in strict mode. `npm test` runs `npm run build` and tests the same JavaScript file the action runs.
 
-After building, run the following command to measure coverage of `dist/version.mjs`, the script the action runs. It prints a summary and regenerates the README badge. Commit any changes to `.github/coverage.svg` alongside your code.
+After building, run the following command to measure coverage of `dist/version.mjs`, the script the action runs. It prints a summary and writes `coverage.lcov`.
 
 ```sh
 corepack npm run test:coverage

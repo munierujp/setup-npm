@@ -1,9 +1,7 @@
 {
   "extends": ["./tsconfig.base.json", "@tsconfig/bases/node-ts"],
   "compilerOptions": {
-    "allowJs": true,
-    "checkJs": true,
     "noEmit": true
   },
-  "include": ["src/**/*.mts", "test/**/*.mts", "scripts/**/*.mts", "eslint.config.mts", "lockfile-lint.config.mjs"]
+  "include": ["src/**/*.mts", "test/**/*.mts", "eslint.config.mts"]
 }

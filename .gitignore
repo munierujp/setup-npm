@@ -1,6 +1,7 @@
 # https://github.com/github/gitignore/blob/main/Node.gitignore
 node_modules/
 coverage/
+coverage.lcov
 *.log
 .env
 .DS_Store

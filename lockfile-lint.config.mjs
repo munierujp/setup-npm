@@ -1,16 +1,4 @@
-// lockfile-lint does not export a configuration type. Check the options used here.
-/**
- * @satisfies {{
- *   path: string,
- *   type: 'npm' | 'yarn',
- *   allowedHosts: string[],
- *   validateHttps: boolean,
- *   emptyHostname: boolean,
- *   validatePackageNames: boolean,
- *   validateIntegrityStrict: boolean
- * }}
- */
-const config = {
+export default {
   path: 'package-lock.json',
   type: 'npm',
   allowedHosts: ['registry.npmjs.org'],
@@ -19,5 +7,3 @@ const config = {
   validatePackageNames: true,
   validateIntegrityStrict: true
 }
-
-export default config

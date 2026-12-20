@@ -23,9 +23,9 @@ corepack npm test
 
 `.npmrc` で `min-release-age=7` を設定し、依存パッケージのバージョンを固定し、インストールスクリプトを無効にしています。`npm run lint:lockfile` は依存パッケージの取得元と整合性情報を、`npm run lint:secrets` は秘密情報の混入を検査します。
 
-`npm run lint` は ESLint で実装とテストを検査します。`npm run typecheck` は実装、テスト、ESLint と lockfile-lint の設定を `strict` モードで型チェックします。`npm test` は `npm run build` で JavaScript を生成し、アクションと同じファイルをテストします。
+`npm run lint` は ESLint で実装とテストを検査します。`npm run typecheck` は実装、テスト、ESLint の設定を `strict` モードで型チェックします。`npm test` は `npm run build` で JavaScript を生成し、アクションと同じファイルをテストします。
 
-カバレッジを確認するには、ビルド後に次のコマンドを実行します。アクションが実行する `dist/version.mjs` の結果を端末に表示し、README のバッジを更新します。`.github/coverage.svg` に変更があれば一緒にコミットしてください。
+カバレッジを確認するには、ビルド後に次のコマンドを実行します。アクションが実行する `dist/version.mjs` の結果を端末に表示し、`coverage.lcov` に保存します。
 
 ```sh
 corepack npm run test:coverage
