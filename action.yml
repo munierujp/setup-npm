@@ -8,40 +8,13 @@ inputs:
   npm-version:
     description: Exact npm version. Overrides the packageManager field.
     required: false
-  package-json-file:
-    description: Path to the package.json containing packageManager.
-    required: false
-    default: package.json
-outputs:
-  npm-version:
-    description: Verified npm version, without the npm@ prefix.
-    value: ${{ steps.install.outputs.version }}
 runs:
   using: composite
   steps:
-    - id: install
+    - name: Set up npm with Corepack
       shell: bash
       env:
+        # renovate: datasource=npm depName=corepack
+        COREPACK_VERSION: '0.37.0'
         NPM_VERSION_INPUT: ${{ inputs.npm-version }}
-        PACKAGE_JSON_FILE: ${{ inputs.package-json-file }}
-      run: |
-        version=$(node "$GITHUB_ACTION_PATH/dist/version.mjs")
-        prefix=$(node -p "require('node:fs').mkdtempSync(require('node:path').join(process.env.RUNNER_TEMP, 'setup-npm-'))")
-        npm install --global --prefix "$prefix" --ignore-scripts --engine-strict --no-audit --no-fund "npm@$version"
-        if [[ "$RUNNER_OS" == Windows ]]; then
-          echo "$prefix" >> "$GITHUB_PATH"
-        else
-          echo "$prefix/bin" >> "$GITHUB_PATH"
-        fi
-        echo "version=$version" >> "$GITHUB_OUTPUT"
-    - name: Verify selected npm
-      shell: bash
-      env:
-        EXPECTED_VERSION: ${{ steps.install.outputs.version }}
-      run: |
-        actual=$(npm --version)
-        echo "npm@$actual"
-        if [[ "$actual" != "$EXPECTED_VERSION" ]]; then
-          echo "::error::Expected npm@$EXPECTED_VERSION but found npm@$actual"
-          exit 1
-        fi
+      run: bash "$GITHUB_ACTION_PATH/setup.sh"
