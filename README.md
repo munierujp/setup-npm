@@ -6,29 +6,11 @@
 
 # setup-npm
 
-A GitHub Action to set up a specific version of npm from `package.json` or workflow inputs.
+Use the same npm version in GitHub Actions and local development with [Corepack](https://github.com/nodejs/corepack). The action installs its own pinned Corepack and enables npm and npx for later steps in the job.
 
 ## Usage
 
-See [action.yml](action.yml) for the input and output definitions. All inputs are optional.
-
-```yaml
-- uses: munierujp/setup-npm@v2
-  with:
-    # An exact npm version skips reading package.json.
-    # If omitted, the action reads packageManager from package.json.
-    npm-version: ''
-
-    # Path relative to the workspace root, such as apps/web/package.json.
-    # Defaults to package.json at the workspace root.
-    package-json-file: package.json
-```
-
-### Basic usage
-
-Run this action after [actions/checkout](https://github.com/actions/checkout) and [actions/setup-node](https://github.com/actions/setup-node), before `npm ci`.
-
-With no inputs, the action reads [`packageManager`](https://github.com/nodejs/corepack#when-authoring-packages) from `package.json` at the workspace root.
+Set an exact version in the workspace root's `package.json`.
 
 ```json
 {
@@ -36,53 +18,38 @@ With no inputs, the action reads [`packageManager`](https://github.com/nodejs/co
 }
 ```
 
+Run setup-npm after checkout and Node.js setup.
+
 ```yaml
 steps:
   - uses: actions/checkout@v7
   - uses: actions/setup-node@v7
     with:
       node-version: '24'
-  - uses: munierujp/setup-npm@v2
+      package-manager-cache: false
+  - uses: munierujp/setup-npm@v3
   - run: npm ci
+  - run: npm test
 ```
 
-### Specify the version in the workflow
-
-The `npm-version` input skips reading the file even if you also set `package-json-file`.
+### Override the project version
 
 ```yaml
-- uses: munierujp/setup-npm@v2
+- uses: munierujp/setup-npm@v3
   with:
-    npm-version: '11.17.0'
+    npm-version: '11.21.3'
 ```
 
-### Supported version syntax
+The optional [`npm-version` input](action.yml) takes precedence even if the project specifies another manager or has no manifest. Without it, setup fails unless the root declares `npm@X.Y.Z`. Both forms require an exact stable release. Tags, ranges, URLs, prereleases and integrity suffixes are rejected.
 
-Use an exact stable version in `X.Y.Z` format to get the same version on every run. Include the `npm@` prefix in `packageManager` and omit it in `npm-version`. Ranges, tags, prereleases and integrity suffixes are unsupported.
+By default, Corepack follows the project in the current working directory. A nested project can select a different version. The override applies across directories. The action ignores `.corepack.env` and scopes Corepack settings to npm, npx and their child processes. It leaves other commands in the job unchanged.
 
-### Output
+## Requirements and migration from v2
 
-The `npm-version` output contains the verified version, for example `11.17.0`. Set `id: npm` on the action step to access it as `${{ steps.npm.outputs.npm-version }}` in later steps.
-
-## Requirements
-
-CI tests this action on Node.js 22, 24 and 26. The action ships with compiled JavaScript, so your workflow does not need to install TypeScript or build the action.
-
-Use a runner with Bash, Node.js and npm on PATH. The selected npm release must support the active Node.js version. The runner needs registry access to download npm. The action verifies the version before returning. Run dependency installation separately.
-
-## Versioning
-
-The inputs and output follow semantic versioning. Breaking changes require a new major version.
-
-Using `@v2` follows updates to the `v2` tag. A full commit SHA selects the same commit until you change the SHA. This example pins setup-npm to [v2.0.0](https://github.com/munierujp/setup-npm/releases/tag/v2.0.0).
-
-```yaml
-- uses: munierujp/setup-npm@c2ab029995093fc2cbed6a752a174eea3e3c4377 # v2.0.0
-```
-
-Set the npm version separately with `packageManager` or `npm-version`.
-
-If you cannot use a workflow dependency lockfile, GitHub recommends [pinning actions to a full-length commit SHA](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions).
+- Use Bash, Node.js and npm with registry access on Linux, macOS or Windows. [Corepack 0.37.0](https://github.com/nodejs/corepack/blob/v0.37.0/package.json) requires Node.js 22.22.2+, 24.15.0+ or 26+ within the tested lines. Choose an npm release compatible with your Node.js version.
+- Change the action reference to `@v3`. For immutable builds, [pin a full commit SHA](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions).
+- Remove `package-json-file`. Put the version in the root manifest or pass `npm-version` for a subproject.
+- Replace the `npm-version` output with `npm --version` in a later step if needed.
 
 ## License
 
@@ -90,4 +57,4 @@ If you cannot use a workflow dependency lockfile, GitHub recommends [pinning act
 
 ## Contributions
 
-See the [contributing guide](CONTRIBUTING.md) for development setup, testing and pull requests.
+See the [contributing guide](CONTRIBUTING.md).

@@ -2,35 +2,14 @@
 
 # コントリビューションガイド
 
-開発には `.nvmrc` の Node.js と `package.json` の `packageManager` で指定した npm を使用してください。リポジトリのルートで次のコマンドを実行すると、nvm と Node.js に同梱された Corepack を使って CI と同じバージョンを選択できます。
+Bash と [対応する Node.js](README.ja.md#動作要件と-v2-からの移行) を使用してください。依存パッケージのインストールやビルドは不要です。
 
 ```sh
-nvm install
-nvm use
-corepack npm --version
+bash -n setup.sh
+node --test
+node --experimental-test-coverage --test-coverage-include=version.mjs --test
 ```
 
-以降のコマンドでは `corepack npm` がプロジェクトの npm を呼び出します。
+入力検証は `version.mjs`、Corepack のセットアップは `setup.sh` を編集してください。Renovate は共有プリセットを通じて `action.yml` のコメント付きの `COREPACK_VERSION` を更新します。Corepack の更新時には両言語の README で Node.js の要件を確認してください。
 
-```sh
-corepack npm ci
-corepack npm run lint:lockfile
-corepack npm run lint:secrets
-corepack npm run lint
-corepack npm run typecheck
-corepack npm test
-```
-
-`.npmrc` で `min-release-age=7` を設定し、依存パッケージのバージョンを固定し、インストールスクリプトを無効にしています。`npm run lint:lockfile` は依存パッケージの取得元と整合性情報を、`npm run lint:secrets` は秘密情報の混入を検査します。
-
-`npm run lint` は ESLint で実装とテストを検査します。`npm run typecheck` は実装、テスト、ESLint の設定を `strict` モードで型チェックします。`npm test` は `npm run build` で JavaScript を生成し、アクションと同じファイルをテストします。
-
-カバレッジを確認するには、ビルド後に次のコマンドを実行します。アクションが実行する `dist/version.mjs` の結果を端末に表示し、`coverage.lcov` に保存します。
-
-```sh
-corepack npm run test:coverage
-```
-
-バージョンの取得・検証処理は `src/version.mts` を編集してください。生成された `dist/version.mjs` に変更があれば一緒にコミットしてください。CI はビルド結果とコミットされたファイルが一致するか確認します。
-
-プルリクエストのマージ先は `main` です。動作を変更する場合はテストを追加し、入力や出力を変更する場合は README を更新してください。CI では、このリポジトリのアクションを Linux、macOS、Windows でテストします。
+プルリクエストのマージ先は `main` です。動作を変更する場合はテストを追加し、入力や出力を変更する場合は両言語の README を更新してください。CI では、このリポジトリのアクションを Linux、macOS、Windows でテストします。

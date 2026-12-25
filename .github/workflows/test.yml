@@ -18,18 +18,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .nvmrc
+          node-version: '24'
           package-manager-cache: false
-      - uses: munierujp/setup-npm@8322bfa89fdde89d29fc114614f8746341d86100 # v2.0.1
-      - run: npm ci
-      - run: npm run lint:lockfile
-      - run: npm run lint:secrets
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run build
-      - name: Check the committed JavaScript
-        run: git diff --exit-code -- dist/version.mjs
-      - run: npm run test:coverage
+      - run: bash -n setup.sh
+      - run: >-
+          node --experimental-test-coverage --test-coverage-include=version.mjs
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=lcov --test-reporter-destination=coverage.lcov --test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage
@@ -63,16 +58,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         node: ['22', '24', '26']
-        include:
-          - os: ubuntu-latest
-            node: '22.9.0'
-            testFlags: --experimental-strip-types
-          - os: windows-latest
-            node: '24'
-          - os: macos-latest
-            node: '24'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     defaults:
@@ -87,29 +74,40 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
-      - name: Run unit tests
-        run: node ${{ matrix.testFlags }} --test setup-npm/test/version.test.mts
+      - run: node --test setup-npm/test/version.test.mjs
       - name: Prepare a project
         run: |
-          echo '{"private":true,"packageManager":"npm@11.17.0"}' > package.json
+          echo '{"private":true,"packageManager":"npm@11.17.0","scripts":{"test":"node check.cjs"}}' > package.json
           echo '{"lockfileVersion":3,"packages":{"":{}}}' > package-lock.json
+          cat > check.cjs <<'EOF'
+          const assert = require('node:assert/strict')
+          assert.ok(process.env.npm_config_user_agent.startsWith('npm/' + process.env.EXPECTED + ' '))
+          assert.ok(process.env.COREPACK_ROOT)
+          EOF
       - uses: ./setup-npm
-        id: manifest
-      - name: Check the default manifest, output and child processes
+      - name: Check the project version
         env:
-          SELECTED: ${{ steps.manifest.outputs.npm-version }}
+          EXPECTED: '11.17.0'
         run: |
-          test "$SELECTED" = 11.17.0
-          test "$(npm --version)" = "$SELECTED"
-          node -e "require('node:assert').strictEqual(require('node:child_process').execSync('npm --version').toString().trim(), process.env.SELECTED)"
-          npm ci --ignore-scripts
+          test "$(npm --version)" = "$EXPECTED"
+          test "$(npx --version)" = "$EXPECTED"
+          npm ci
+          npm test
       - uses: ./setup-npm
-        id: explicit
         with:
-          npm-version: '11.12.1'
+          npm-version: '11.21.3'
       - name: Check the override in a later step
         env:
-          SELECTED: ${{ steps.explicit.outputs.npm-version }}
+          EXPECTED: '11.21.3'
         run: |
-          test "$SELECTED" = 11.12.1
-          test "$(npm --version)" = "$SELECTED"
+          test -z "${COREPACK_ENABLE_PROJECT_SPEC-}"
+          test "$(npm --version)" = "$EXPECTED"
+          test "$(npx --version)" = "$EXPECTED"
+          node -e "require('node:assert/strict').equal(require('node:child_process').execSync('npm --version').toString().trim(), process.env.EXPECTED)"
+          npm ci
+          npm test
+      - name: Check the override in PowerShell
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if ((npm --version) -ne '11.21.3') { throw 'Unexpected npm version' }
