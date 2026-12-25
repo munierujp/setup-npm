@@ -18,6 +18,6 @@
     "eslint": "10.17.0",
     "lockfile-lint": "5.1.1",
     "secretlint": "14.1.0",
-    "typescript": "5.9.3"
+    "typescript": "7.1.2"
   }
 }
