@@ -1,7 +1,7 @@
 {
   "name": "setup-npm",
   "private": true,
-  "packageManager": "npm@11.17.0",
+  "packageManager": "npm@11.21.3",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc",
