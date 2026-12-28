@@ -6,29 +6,11 @@
 
 # setup-npm
 
-`package.json` またはワークフローの入力から、指定したバージョンの npm をセットアップする GitHub Action です。
+[Corepack](https://github.com/nodejs/corepack) を使って、GitHub Actions とローカル開発で npm のバージョンを揃えます。アクションが固定バージョンの Corepack をインストールし、同じジョブの後続ステップで npm と npx を使えるようにします。
 
 ## 使い方
 
-入力と出力の定義は [action.yml](action.yml) を参照してください。すべての入力は省略できます。
-
-```yaml
-- uses: munierujp/setup-npm@v2
-  with:
-    # npm のバージョンを直接指定すると、package.json は読み込みません。
-    # 省略すると、package.json の packageManager から取得します。
-    npm-version: ''
-
-    # apps/web/package.json のように、ワークスペースのルートからの相対パスで指定します。
-    # 省略すると、ワークスペース直下の package.json を参照します。
-    package-json-file: package.json
-```
-
-### 基本の使い方
-
-[actions/checkout](https://github.com/actions/checkout) でリポジトリを取得し、[actions/setup-node](https://github.com/actions/setup-node) で Node.js をセットアップした後、`npm ci` の前にこのアクションを実行します。
-
-入力を省略すると、ワークスペース直下の `package.json` にある [`packageManager`](https://github.com/nodejs/corepack#when-authoring-packages) から npm のバージョンを取得します。
+ワークスペースのルートにある `package.json` でバージョンを指定します。
 
 ```json
 {
@@ -36,55 +18,29 @@
 }
 ```
 
+チェックアウトと Node.js のセットアップ後に実行します。
+
 ```yaml
 steps:
   - uses: actions/checkout@v7
   - uses: actions/setup-node@v7
     with:
       node-version: '24'
-  - uses: munierujp/setup-npm@v2
+      package-manager-cache: false
+  - uses: munierujp/setup-npm@v3
   - run: npm ci
+  - run: npm test
 ```
 
-### ワークフローでバージョンを指定する
+更新を固定するには、[完全なコミット SHA を指定](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions)します。
 
-両方の入力を指定すると、`npm-version` が優先され、ファイルは読み込まれません。
+このアクションに入力と出力はありません。ルートの `packageManager` に `npm@X.Y.Z` 形式の安定版を指定してください。指定がない場合や、他のパッケージマネージャー、タグ、範囲、URL、プレリリース、整合性ハッシュ付きの指定はエラーになります。
 
-```yaml
-- uses: munierujp/setup-npm@v2
-  with:
-    npm-version: '11.17.0'
-```
-
-### 指定できるバージョンの形式
-
-実行時期にかかわらず同じバージョンを使えるように、`X.Y.Z` 形式の安定版を指定してください。`packageManager` では `npm@` を付け、`npm-version` ではバージョンだけを指定します。範囲指定、タグ、プレリリース版、末尾にハッシュを付けた指定には対応していません。
-
-### 出力
-
-出力 `npm-version` には、セットアップ後に確認したバージョンが `11.17.0` のように入ります。ステップに `id: npm` を指定すると、後続のステップで `${{ steps.npm.outputs.npm-version }}` として参照できます。
+後続ステップでは Corepack が作業ディレクトリに応じてバージョンを選択します。サブプロジェクトに独自の `packageManager` があれば、その指定が使われます。セットアップ時の検証対象はルートの指定だけです。後続の npm と npx には通常の Corepack 設定（`.corepack.env` など）が適用されます。
 
 ## 動作要件
 
-Node.js 22、24、26 で動作を検証しています。アクションにはビルド済みの JavaScript が含まれているため、利用するワークフローで TypeScript のインストールやビルドを行う必要はありません。
-
-ランナーの `PATH` に Bash、Node.js、npm が含まれている必要があります。使用する Node.js に対応した npm を指定してください。npm のダウンロードにはレジストリへのアクセスが必要です。
-
-アクションは終了前に、実際に使われる npm のバージョンが指定と一致することを確認します。プロジェクトの依存関係は、後続のステップで `npm ci` などを使ってインストールしてください。
-
-## バージョン管理
-
-アクションの入力と出力にはセマンティックバージョニングを適用します。互換性を損なう変更を加える場合は、メジャーバージョンを上げます。
-
-`@v2` を指定すると、`v2` タグの更新に追従します。完全なコミット SHA を指定すると、SHA を書き換えるまで同じコミットを使用します。次の例では setup-npm を [v2.0.0](https://github.com/munierujp/setup-npm/releases/tag/v2.0.0) に固定します。
-
-```yaml
-- uses: munierujp/setup-npm@c2ab029995093fc2cbed6a752a174eea3e3c4377 # v2.0.0
-```
-
-npm 自体のバージョンは `packageManager` または `npm-version` で別途指定します。
-
-ワークフロー依存関係のロックファイルを導入できない場合、GitHub は[アクションを完全なコミット SHA で固定する方法](https://docs.github.com/ja/actions/reference/security/secure-use#using-third-party-actions)を推奨しています。
+Linux、macOS、Windows で Bash、Node.js、npm とレジストリへの接続が必要です。[Corepack 0.37.0](https://github.com/nodejs/corepack/blob/v0.37.0/package.json) の要件に合わせ、テスト対象の Node.js 22 系は 22.22.2 以上、24 系は 24.15.0 以上、26 系は 26.0.0 以上を使用してください。npm も使用する Node.js に対応したバージョンを選択してください。
 
 ## ライセンス
 
@@ -92,4 +48,4 @@ npm 自体のバージョンは `packageManager` または `npm-version` で別�
 
 ## コントリビューション
 
-開発環境の準備、テストの実行方法、プルリクエストの手順は[コントリビューションガイド](CONTRIBUTING.ja.md)を参照してください。
+[コントリビューションガイド](CONTRIBUTING.ja.md)を参照してください。
