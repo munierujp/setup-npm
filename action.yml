@@ -1,13 +1,9 @@
 name: Setup npm
-description: A GitHub Action to set up a specific version of npm from package.json or workflow inputs.
+description: Set up npm with Corepack using the packageManager field in package.json.
 author: Munieru
 branding:
   icon: package
   color: red
-inputs:
-  npm-version:
-    description: Exact npm version. Overrides the packageManager field.
-    required: false
 runs:
   using: composite
   steps:
@@ -16,5 +12,4 @@ runs:
       env:
         # renovate: datasource=npm depName=corepack
         COREPACK_VERSION: '0.37.0'
-        NPM_VERSION_INPUT: ${{ inputs.npm-version }}
       run: bash "$GITHUB_ACTION_PATH/setup.sh"

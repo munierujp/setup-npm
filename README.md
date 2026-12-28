@@ -32,23 +32,15 @@ steps:
   - run: npm test
 ```
 
-### Override the project version
+The action has no inputs or outputs. Set the root `packageManager` to an exact stable release in the form `npm@X.Y.Z`. Setup fails for missing values, other package managers, tags, ranges, URLs, prereleases and integrity suffixes.
 
-```yaml
-- uses: munierujp/setup-npm@v3
-  with:
-    npm-version: '11.21.3'
-```
-
-The optional [`npm-version` input](action.yml) takes precedence even if the project specifies another manager or has no manifest. Without it, setup fails unless the root declares `npm@X.Y.Z`. Both forms require an exact stable release. Tags, ranges, URLs, prereleases and integrity suffixes are rejected.
-
-By default, Corepack follows the project in the current working directory. A nested project can select a different version. The override applies across directories. The action ignores `.corepack.env` and scopes Corepack settings to npm, npx and their child processes. It leaves other commands in the job unchanged.
+In later steps, Corepack selects the version for the working directory. A nested project can specify its own `packageManager`. Setup validates only the root declaration. Normal Corepack settings, including `.corepack.env`, apply to subsequent npm and npx commands.
 
 ## Requirements and migration from v2
 
 - Use Bash, Node.js and npm with registry access on Linux, macOS or Windows. [Corepack 0.37.0](https://github.com/nodejs/corepack/blob/v0.37.0/package.json) requires Node.js 22.22.2+, 24.15.0+ or 26+ within the tested lines. Choose an npm release compatible with your Node.js version.
 - Change the action reference to `@v3`. For immutable builds, [pin a full commit SHA](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions).
-- Remove `package-json-file`. Put the version in the root manifest or pass `npm-version` for a subproject.
+- Move the version to `packageManager` in the root `package.json` and remove both `npm-version` and `package-json-file` from `with`. Run subproject commands with `working-directory`.
 - Replace the `npm-version` output with `npm --version` in a later step if needed.
 
 ## License

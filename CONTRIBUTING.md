@@ -10,6 +10,6 @@ node --test
 node --experimental-test-coverage --test-coverage-include=version.mjs --test
 ```
 
-Edit input validation in `version.mjs` and Corepack setup in `setup.sh`. Renovate tracks the annotated `COREPACK_VERSION` in `action.yml` through the shared preset. Check the Node.js requirements in both READMEs when upgrading Corepack.
+Edit `packageManager` validation in `version.mjs` and Corepack setup in `setup.sh`. Renovate tracks the annotated `COREPACK_VERSION` in `action.yml` through the shared preset. Check the Node.js requirements in both READMEs when upgrading Corepack.
 
 Target `main` for pull requests. Add tests for behavior changes and update both READMEs for interface changes. CI exercises this action on Linux, macOS and Windows.

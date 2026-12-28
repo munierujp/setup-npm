@@ -10,6 +10,6 @@ node --test
 node --experimental-test-coverage --test-coverage-include=version.mjs --test
 ```
 
-入力検証は `version.mjs`、Corepack のセットアップは `setup.sh` を編集してください。Renovate は共有プリセットを通じて `action.yml` のコメント付きの `COREPACK_VERSION` を更新します。Corepack の更新時には両言語の README で Node.js の要件を確認してください。
+`packageManager` の検証は `version.mjs`、Corepack のセットアップは `setup.sh` を編集してください。Renovate は共有プリセットを通じて `action.yml` のコメント付きの `COREPACK_VERSION` を更新します。Corepack の更新時には両言語の README で Node.js の要件を確認してください。
 
 プルリクエストのマージ先は `main` です。動作を変更する場合はテストを追加し、入力や出力を変更する場合は両言語の README を更新してください。CI では、このリポジトリのアクションを Linux、macOS、Windows でテストします。

@@ -5,22 +5,15 @@ function fail (message) {
   process.exit(1)
 }
 
-let version = process.env.NPM_VERSION_INPUT
-if (!version) {
-  let manager
-  try {
-    manager = JSON.parse(readFileSync('package.json', 'utf8'))?.packageManager
-  } catch {
-    fail('Provide a readable package.json or set npm-version.')
-  }
-  if (typeof manager !== 'string' || !manager.startsWith('npm@')) {
-    fail('Set packageManager to npm@X.Y.Z or provide npm-version.')
-  }
-  version = manager.slice(4)
+let manager
+try {
+  manager = JSON.parse(readFileSync('package.json', 'utf8'))?.packageManager
+} catch {
+  fail('Expected a readable, valid package.json at the workspace root.')
 }
 
-// Never pass URLs, ranges, tags or extra arguments to Corepack.
-if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
-  fail('Expected an exact npm version such as 11.17.0.')
+// Only allow exact npm releases from the registry.
+if (typeof manager !== 'string' || !/^npm@(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(manager)) {
+  fail('Set packageManager to an exact npm version such as npm@11.17.0.')
 }
-console.log(version)
+console.log(manager)
