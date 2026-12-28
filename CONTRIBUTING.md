@@ -2,7 +2,7 @@
 
 # Contributing
 
-Use Bash and a [supported Node.js version](README.md#requirements-and-migration-from-v2). No dependency installation or build is required.
+Use Bash and a [supported Node.js version](README.md#requirements). No dependency installation or build is required.
 
 ```sh
 bash -n setup.sh

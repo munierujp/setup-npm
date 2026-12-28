@@ -32,16 +32,15 @@ steps:
   - run: npm test
 ```
 
+For immutable builds, [pin a full commit SHA](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions).
+
 The action has no inputs or outputs. Set the root `packageManager` to an exact stable release in the form `npm@X.Y.Z`. Setup fails for missing values, other package managers, tags, ranges, URLs, prereleases and integrity suffixes.
 
 In later steps, Corepack selects the version for the working directory. A nested project can specify its own `packageManager`. Setup validates only the root declaration. Normal Corepack settings, including `.corepack.env`, apply to subsequent npm and npx commands.
 
-## Requirements and migration from v2
+## Requirements
 
-- Use Bash, Node.js and npm with registry access on Linux, macOS or Windows. [Corepack 0.37.0](https://github.com/nodejs/corepack/blob/v0.37.0/package.json) requires Node.js 22.22.2+, 24.15.0+ or 26+ within the tested lines. Choose an npm release compatible with your Node.js version.
-- Change the action reference to `@v3`. For immutable builds, [pin a full commit SHA](https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions).
-- Move the version to `packageManager` in the root `package.json` and remove both `npm-version` and `package-json-file` from `with`. Run subproject commands with `working-directory`.
-- Replace the `npm-version` output with `npm --version` in a later step if needed.
+Use Bash, Node.js and npm with registry access on Linux, macOS or Windows. [Corepack 0.37.0](https://github.com/nodejs/corepack/blob/v0.37.0/package.json) requires Node.js 22.22.2+, 24.15.0+ or 26+ within the tested lines. Choose an npm release compatible with your Node.js version.
 
 ## License
 
