@@ -11,8 +11,14 @@ cd "$(mktemp -d ./setup-npm.XXXXXXXX)"
 
 # Install the pinned Corepack locally so its executable has the same path on every OS.
 # Skip lifecycle scripts and reject unsupported Node.js versions during setup.
-npm install --prefix . --no-save --ignore-scripts --engine-strict \
-  --no-audit --no-fund "corepack@$COREPACK_VERSION"
+npm install \
+  --prefix . \
+  --no-save \
+  --ignore-scripts \
+  --engine-strict \
+  --no-audit \
+  --no-fund \
+  "corepack@$COREPACK_VERSION"
 corepack=./node_modules/.bin/corepack
 
 # Keep npm and npx separate so adding them to PATH won't shadow Yarn or pnpm.
