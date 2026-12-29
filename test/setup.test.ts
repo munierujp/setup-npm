@@ -1,14 +1,19 @@
 import type { exec } from '@actions/exec'
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { test } from 'node:test'
-import { setup } from '../src/setup.ts'
+import { beforeEach, mock, test } from 'node:test'
 import { tempDir } from './helpers/tempDir.ts'
+
+// Register the mock before loading setup so its static import uses the fake exec.
+const run = mock.fn<typeof exec>(async () => 0)
+mock.module('@actions/exec', { exports: { exec: run } })
+const { setup } = await import('../src/setup.ts')
+
+beforeEach(() => run.mock.resetCalls())
 
 test('caches the selected npm in an isolated setup before exposing its shims', async t => {
   const temp = tempDir(t)
-  const run = t.mock.fn<typeof exec>(async () => 0)
-  const shims = await setup('npm@11.17.0', temp, run)
+  const shims = await setup('npm@11.17.0', temp)
   const cwd = path.dirname(shims)
   assert.equal(path.dirname(cwd), temp)
   assert.equal(path.basename(shims), 'shims')
@@ -25,9 +30,9 @@ test('caches the selected npm in an isolated setup before exposing its shims', a
 })
 
 test('stops before enabling shims when Corepack installation fails', async t => {
-  const run = t.mock.fn<typeof exec>(async () => {
+  run.mock.mockImplementationOnce(async () => {
     throw new Error('Installation failed')
   })
-  await assert.rejects(setup('npm@11.17.0', tempDir(t), run), /Installation failed/)
+  await assert.rejects(setup('npm@11.17.0', tempDir(t)), /Installation failed/)
   assert.equal(run.mock.callCount(), 1)
 })
