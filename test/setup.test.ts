@@ -3,17 +3,18 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { test } from 'node:test'
+import type { exec } from '@actions/exec'
+import { test, type TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { readManager, setup } from '../src/setup.mjs'
+import { readManager, setup } from '../src/setup.ts'
 
-function tempDir (t) {
+function tempDir (t: TestContext) {
   const cwd = mkdtempSync(path.join(tmpdir(), 'setup-npm-test-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   return cwd
 }
 
-function resolve (t, manifest) {
+function resolve (t: TestContext, manifest: string | undefined) {
   const file = path.join(tempDir(t), 'package.json')
   if (manifest !== undefined) writeFileSync(file, manifest)
   return readManager(file)
@@ -44,19 +45,19 @@ test('rejects other managers, URLs, non-exact versions and extra arguments', t =
 
 test('caches the selected npm in an isolated setup before exposing its shims', async t => {
   const temp = tempDir(t)
-  const run = t.mock.fn()
+  const run = t.mock.fn<typeof exec>(async () => 0)
   const shims = await setup('npm@11.17.0', temp, run)
   const cwd = path.dirname(shims)
   assert.equal(path.dirname(cwd), temp)
   assert.equal(path.basename(shims), 'shims')
   const calls = run.mock.calls.map(call => call.arguments)
   assert.equal(calls.length, 3)
-  assert.ok(calls.every(([, , options]) => options.cwd === cwd))
+  assert.ok(calls.every(([, , options]) => options?.cwd === cwd))
   assert.equal(calls[0][0], 'npm')
-  assert.ok(calls[0][1].includes('--global=false'))
+  assert.ok(calls[0][1]?.includes('--global=false'))
   assert.deepEqual(calls[1][1], ['enable', 'npm', '--install-directory', 'shims'])
   assert.deepEqual(calls[2][1], ['install', '-g', '--cache-only', 'npm@11.17.0'])
-  assert.equal(calls[2][2].env.COREPACK_DEFAULT_TO_LATEST, '0')
+  assert.equal(calls[2][2]?.env?.COREPACK_DEFAULT_TO_LATEST, '0')
 })
 
 test('fails without publishing a PATH entry when the temporary directory is unavailable', t => {
@@ -64,7 +65,7 @@ test('fails without publishing a PATH entry when the temporary directory is unav
   const output = path.join(cwd, 'paths')
   writeFileSync(output, '')
   writeFileSync(path.join(cwd, 'package.json'), '{"packageManager":"npm@11.17.0"}')
-  const script = fileURLToPath(new URL('../src/index.mjs', import.meta.url))
+  const script = fileURLToPath(new URL('../src/index.ts', import.meta.url))
   const result = spawnSync(process.execPath, [script], {
     cwd,
     env: { ...process.env, RUNNER_TEMP: path.join(cwd, 'missing'), GITHUB_PATH: output },

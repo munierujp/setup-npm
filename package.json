@@ -1,16 +1,20 @@
 {
   "name": "setup-npm",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "ncc build src/index.mjs -o dist --license licenses.txt -m",
+    "typecheck": "tsc --noEmit",
+    "build": "ncc build src/index.ts -o dist --license licenses.txt -m",
     "test": "node --test",
-    "test:coverage": "node --experimental-test-coverage --test-coverage-include=\"src/*.mjs\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov --test"
+    "test:coverage": "node --experimental-test-coverage --test-coverage-include=\"src/*.ts\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov --test"
   },
   "dependencies": {
     "@actions/core": "3.0.1",
     "@actions/exec": "3.0.0"
   },
   "devDependencies": {
-    "@vercel/ncc": "0.45.1"
+    "@types/node": "24.19.5",
+    "@vercel/ncc": "0.45.1",
+    "typescript": "5.9.3"
   }
 }

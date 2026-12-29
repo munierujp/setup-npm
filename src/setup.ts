@@ -4,8 +4,8 @@ import { join } from 'node:path'
 
 const corepackVersion = '0.37.0'
 
-export function readManager (file) {
-  let manager
+export function readManager (file: string): string {
+  let manager: unknown
   try {
     manager = JSON.parse(readFileSync(file, 'utf8'))?.packageManager
   } catch {
@@ -19,7 +19,7 @@ export function readManager (file) {
   return manager
 }
 
-export async function setup (manager, temp, run = exec) {
+export async function setup (manager: string, temp: string, run = exec): Promise<string> {
   // Keep the project's dependencies, .npmrc and devEngines out of the bootstrap.
   const cwd = mkdtempSync(join(temp, 'setup-npm-'))
   const shims = join(cwd, 'shims')
