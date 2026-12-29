@@ -1,5 +1,5 @@
 import { addPath, setFailed } from '@actions/core'
-import { readManager } from './read-manager.ts'
+import { readManager } from './readManager.ts'
 import { setup } from './setup.ts'
 
 try {

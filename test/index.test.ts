@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { tempDir } from './helpers/temp-dir.ts'
+import { tempDir } from './helpers/tempDir.ts'
 
 test('fails without publishing a PATH entry when the temporary directory is unavailable', t => {
   const cwd = tempDir(t)

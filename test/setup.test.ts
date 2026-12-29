@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { test } from 'node:test'
 import { setup } from '../src/setup.ts'
-import { tempDir } from './helpers/temp-dir.ts'
+import { tempDir } from './helpers/tempDir.ts'
 
 test('caches the selected npm in an isolated setup before exposing its shims', async t => {
   const temp = tempDir(t)

@@ -1,20 +1,6 @@
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
-import path from 'node:path'
-import { test, type TestContext } from 'node:test'
-import { readManager } from '../src/read-manager.ts'
-import { tempDir } from './helpers/temp-dir.ts'
-
-/**
- * @param t - Test context that owns the workspace.
- * @param manifest - Raw package.json content, or undefined to omit the file.
- * @returns The validated npm specifier.
- */
-function readFromManifest (t: TestContext, manifest: string | undefined) {
-  const file = path.join(tempDir(t), 'package.json')
-  if (manifest !== undefined) writeFileSync(file, manifest)
-  return readManager(file)
-}
+import { test } from 'node:test'
+import { readFromManifest } from './helpers/readFromManifest.ts'
 
 test('returns the exact npm spec from packageManager', t => {
   const result = readFromManifest(t, '{"packageManager":"npm@11.17.0"}')
