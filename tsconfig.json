@@ -9,5 +9,5 @@
     "moduleResolution": "Bundler",
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "eslint.config.mts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "eslint.config.mts", "rollup.config.ts"]
 }
