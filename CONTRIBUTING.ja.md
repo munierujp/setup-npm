@@ -19,7 +19,7 @@ npm run test:coverage
 npm run build
 ```
 
-開発用の Node.js は `.nvmrc` で固定しています。対応する 24.24 系の型定義が未公開のため、同じメジャーで入手できる最新の `@types/node` 24.19.5 を使います。24.24 系が公開されたら切り替えてください。
+開発用の Node.js（`.nvmrc`）と `@types/node`（`package.json`）はメジャー・マイナーを揃え、パッチはそれぞれの系列の最新版を使います。
 
 `eslint-plugin-tsdoc` が古い `minimatch` を引き込むため、同プラグインの `@typescript-eslint/utils` を上書きしています。上書きなしで `npm audit` と ESLint の両方が通るようになったら削除してください。
 

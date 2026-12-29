@@ -19,7 +19,7 @@ npm run test:coverage
 npm run build
 ```
 
-Development uses the Node.js release in `.nvmrc`. Until 24.24 declarations are published, use the latest available Node.js 24 types, `@types/node` 24.19.5.
+Keep the major and minor versions of Node.js in `.nvmrc` and `@types/node` in `package.json` aligned. Use the latest patch available for each in that series.
 
 The scoped `@typescript-eslint/utils` override prevents `eslint-plugin-tsdoc` from pulling in a vulnerable `minimatch` release. Remove it once both `npm audit` and ESLint pass without it.
 

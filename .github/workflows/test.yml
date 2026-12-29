@@ -23,7 +23,10 @@ jobs:
       - run: corepack enable npm
       - name: Verify development versions
         run: |
-          node -v
+          node_version=$(node -p 'process.versions.node')
+          types_version=$(node -p "require('./package.json').devDependencies['@types/node']")
+          echo "Node.js $node_version, @types/node $types_version"
+          test "${node_version%.*}" = "${types_version%.*}"
           version=$(npm -v)
           echo "npm@$version"
           expected=$(node -p "require('./package.json').packageManager")
