@@ -40,7 +40,7 @@ In later steps, Corepack selects the version for the working directory. A nested
 
 ## Requirements
 
-Use Bash, Node.js and npm with registry access on Linux, macOS or Windows. [Corepack 0.37.0](https://github.com/nodejs/corepack/blob/v0.37.0/package.json) requires Node.js 22.22.2+, 24.15.0+ or 26+ within the tested lines. Choose an npm release compatible with your Node.js version.
+Use a runner that supports JavaScript actions on Node.js 24. The action runs on the runner’s built-in Node.js runtime and uses Node.js and npm from the job’s PATH to install and run Corepack. Linux, macOS and Windows require registry access. [Corepack 0.37.0](https://github.com/nodejs/corepack/blob/v0.37.0/package.json) requires Node.js 22.22.2+, 24.15.0+ or 26+ within the tested lines. Choose an npm release compatible with your Node.js version.
 
 ## License
 

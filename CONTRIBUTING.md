@@ -2,14 +2,16 @@
 
 # Contributing
 
-Use Bash and a [supported Node.js version](README.md#requirements). No dependency installation or build is required.
+Use Node.js 24 and npm for development.
 
 ```sh
-bash -n setup.sh
-node --test
-node --experimental-test-coverage --test-coverage-include=version.mjs --test
+npm ci
+npm run test:coverage
+npm run build
 ```
 
-Edit `packageManager` validation in `version.mjs` and Corepack setup in `setup.sh`. Renovate tracks the annotated `COREPACK_VERSION` in `action.yml` through the shared preset. Check the Node.js requirements in both READMEs when upgrading Corepack.
+Edit validation and Corepack setup in `src/setup.mjs`. The entry point in `src/index.mjs` handles PATH updates and errors. After changing source or dependencies, run `npm run build` and commit the updated `dist/` files. CI rebuilds the bundle and checks for differences.
+
+Renovate tracks `corepackVersion` in `src/setup.mjs` through `.github/renovate.json`. Check the Node.js requirements in both READMEs when upgrading Corepack.
 
 Target `main` for pull requests. Add tests for behavior changes and update both READMEs for interface changes. CI tests Node.js 22, 24 and 26 on Ubuntu and Node.js 24 on Windows. When changing CI jobs, keep the required checks for `main` in sync, including `upload-codecov`.

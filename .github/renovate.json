@@ -2,5 +2,20 @@
   "extends": [
     "github>munierujp/renovate-config"
   ],
-  "labels": ["renovate"]
+  "labels": [
+    "renovate"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^src\\/setup\\.mjs$/"
+      ],
+      "matchStrings": [
+        "const corepackVersion = '(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "corepack",
+      "datasourceTemplate": "npm"
+    }
+  ]
 }

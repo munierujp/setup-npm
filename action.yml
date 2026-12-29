@@ -5,11 +5,5 @@ branding:
   icon: package
   color: red
 runs:
-  using: composite
-  steps:
-    - name: Set up npm with Corepack
-      shell: bash
-      env:
-        # renovate: datasource=npm depName=corepack
-        COREPACK_VERSION: '0.37.0'
-      run: bash "$GITHUB_ACTION_PATH/setup.sh"
+  using: node24
+  main: dist/index.mjs

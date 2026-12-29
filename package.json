@@ -1,0 +1,16 @@
+{
+  "name": "setup-npm",
+  "private": true,
+  "scripts": {
+    "build": "ncc build src/index.mjs -o dist --license licenses.txt -m",
+    "test": "node --test",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-include=\"src/*.mjs\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov --test"
+  },
+  "dependencies": {
+    "@actions/core": "3.0.1",
+    "@actions/exec": "3.0.0"
+  },
+  "devDependencies": {
+    "@vercel/ncc": "0.45.1"
+  }
+}

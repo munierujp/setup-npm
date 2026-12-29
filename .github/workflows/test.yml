@@ -20,11 +20,10 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: bash -n setup.sh
-      - run: >-
-          node --experimental-test-coverage --test-coverage-include=version.mjs
-          --test-reporter=spec --test-reporter-destination=stdout
-          --test-reporter=lcov --test-reporter-destination=coverage.lcov --test
+      - run: npm ci
+      - run: npm run test:coverage
+      - run: npm run build
+      - run: git diff --exit-code -- dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage
@@ -77,20 +76,23 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
-      - run: node --test setup-npm/test/version.test.mjs
       - name: Prepare a project
         run: |
-          echo '{"private":true,"packageManager":"npm@11.17.0","devEngines":{"packageManager":{"name":"npm","version":">=11.0.0"}},"scripts":{"test":"node check.cjs"}}' > package.json
+          echo '{"private":true,"packageManager":"npm@11.17.0","devEngines":{"packageManager":{"name":"npm","version":">=11.0.0"}},"scripts":{"test":"node check.cjs && npm run unit","unit":"node check.cjs"}}' > package.json
           echo '{"lockfileVersion":3,"packages":{"":{}}}' > package-lock.json
           cat > check.cjs <<'EOF'
           const assert = require('node:assert/strict')
-          assert.ok(process.env.npm_config_user_agent.startsWith('npm/' + process.env.EXPECTED + ' '))
+          const { execFileSync } = require('node:child_process')
+          const version = execFileSync(process.execPath, [process.env.npm_execpath, '--version'], { encoding: 'utf8' })
+          assert.equal(version.trim(), process.env.EXPECTED)
+          assert.equal(process.versions.node.split('.')[0], process.env.EXPECTED_NODE)
           assert.ok(process.env.COREPACK_ROOT)
           EOF
       - uses: ./setup-npm
       - name: Check the project version
         env:
           EXPECTED: '11.17.0'
+          EXPECTED_NODE: ${{ matrix.node }}
           COREPACK_ENABLE_NETWORK: '0'
         run: |
           test "$(npm --version)" = "$EXPECTED"
