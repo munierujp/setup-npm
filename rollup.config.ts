@@ -13,7 +13,7 @@ export default defineConfig({
   },
   plugins: [
     typescript({ include: ['src/**/*.ts'] }),
-    nodeResolve({ preferBuiltins: true }),
+    nodeResolve(),
     commonjs(),
     terser(),
     license({ thirdParty: { output: 'dist/licenses.txt' } })

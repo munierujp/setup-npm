@@ -12,7 +12,7 @@
         "/^src\\/setup\\.ts$/"
       ],
       "matchStrings": [
-        "const corepackVersion = '(?<currentValue>[^']+)'"
+        "const COREPACK_VERSION = '(?<currentValue>[^']+)'"
       ],
       "depNameTemplate": "corepack",
       "datasourceTemplate": "npm"

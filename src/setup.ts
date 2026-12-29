@@ -2,7 +2,9 @@ import { exec } from '@actions/exec'
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import path from 'node:path'
 
-const corepackVersion = '0.37.0'
+// Renovate tracks this declaration via .github/renovate.json.
+const COREPACK_VERSION = '0.37.0'
+const COREPACK_BIN = './node_modules/.bin/corepack'
 
 /**
  * Install Corepack and cache npm outside the workspace.
@@ -26,16 +28,15 @@ export async function setup (manager: string, temp: string, run = exec): Promise
     '--engine-strict',
     '--no-audit',
     '--no-fund',
-    `corepack@${corepackVersion}`
+    `corepack@${COREPACK_VERSION}`
   ], { cwd })
 
-  // Resolve the local executable relative to cwd, even when the path contains spaces.
-  const corepack = './node_modules/.bin/corepack'
   mkdirSync(shims)
-  await run(corepack, ['enable', 'npm', '--install-directory', 'shims'], { cwd })
+  // Resolve the local executable relative to cwd, even when the path contains spaces.
+  await run(COREPACK_BIN, ['enable', 'npm', '--install-directory', 'shims'], { cwd })
 
   // Cache the exact npm release for offline use without changing Corepack's defaults.
-  await run(corepack, ['install', '-g', '--cache-only', manager], {
+  await run(COREPACK_BIN, ['install', '-g', '--cache-only', manager], {
     cwd,
     env: { ...process.env, COREPACK_DEFAULT_TO_LATEST: '0' }
   })

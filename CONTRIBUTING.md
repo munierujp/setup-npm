@@ -25,6 +25,6 @@ The scoped `@typescript-eslint/utils` override prevents `eslint-plugin-tsdoc` fr
 
 Use one named function per file and match the file name to the function name, e.g. `readManager.ts`. Edit manifest validation in `src/readManager.ts` and Corepack setup in `src/setup.ts`. The entry point in `src/index.ts` handles PATH updates and errors. After changing source, dependencies or `rollup.config.ts`, run `npm run build` and commit the minified bundle (`dist/index.js`) and third-party notices (`dist/licenses.txt`). CI rebuilds the bundle and checks for differences.
 
-Renovate tracks `corepackVersion` in `src/setup.ts` through `.github/renovate.json`. Check the Node.js requirements in both READMEs when upgrading Corepack.
+Renovate tracks `COREPACK_VERSION` in `src/setup.ts` through `.github/renovate.json`. Check the Node.js requirements in both READMEs when upgrading Corepack.
 
 Target `main` for pull requests. Add tests for behavior changes and update both READMEs for interface changes. CI tests Node.js 22, 24 and 26 on Ubuntu and Node.js 24 on Windows. When changing CI jobs, keep the required checks for `main` in sync, including `upload-codecov`.

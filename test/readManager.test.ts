@@ -7,10 +7,15 @@ test('returns the exact npm spec from packageManager', t => {
   assert.equal(result, 'npm@11.17.0')
 })
 
+test('distinguishes a missing manifest from malformed JSON', t => {
+  assert.throws(() => readFromManifest(t, undefined), { code: 'ENOENT' })
+  assert.throws(() => readFromManifest(t, '{'), /Invalid JSON in package\.json/)
+})
+
 test('requires packageManager in a valid package.json', t => {
-  for (const manifest of [undefined, '{', 'null', '[]', '{}', '{"packageManager":42}',
+  for (const manifest of ['null', '[]', '{}', '{"packageManager":42}',
     '{"devEngines":{"packageManager":{"name":"npm","version":"11.17.0"}}}']) {
-    assert.throws(() => readFromManifest(t, manifest), /package.json|packageManager/)
+    assert.throws(() => readFromManifest(t, manifest), /packageManager/)
   }
 })
 

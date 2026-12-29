@@ -3,9 +3,10 @@ import { readManager } from './readManager.ts'
 import { setup } from './setup.ts'
 
 try {
-  const manager = readManager('package.json')
   const temp = process.env['RUNNER_TEMP']
   if (!temp) throw new Error('RUNNER_TEMP is required.')
+
+  const manager = readManager('package.json')
   const shims = await setup(manager, temp)
 
   // Publish only npm and npx after every command succeeds, leaving Yarn and pnpm alone.
