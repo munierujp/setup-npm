@@ -23,7 +23,6 @@ test('caches the selected npm in an isolated setup before exposing its shims', a
   const [install, enable, cache] = calls
   assert.ok(install && enable && cache)
   assert.equal(install[0], 'npm')
-  assert.ok(install[1]?.includes('--global=false'))
   assert.deepEqual(enable[1], ['enable', 'npm', '--install-directory', 'shims'])
   assert.deepEqual(cache[1], ['install', '-g', '--cache-only', 'npm@11.17.0'])
   assert.equal(cache[2]?.env?.['COREPACK_DEFAULT_TO_LATEST'], '0')

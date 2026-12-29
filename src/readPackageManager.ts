@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
  * @returns The validated npm package specifier.
  * @throws If the manifest is unreadable or lacks an exact stable npm release.
  */
-export function readManager (file: string): string {
+export function readPackageManager (file: string): string {
   const contents = readFileSync(file, 'utf8')
   let manifest: unknown
   try {

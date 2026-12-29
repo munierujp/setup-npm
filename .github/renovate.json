@@ -9,7 +9,7 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^src\\/setup\\.ts$/"
+        "/^src\\/installCorepack\\.ts$/"
       ],
       "matchStrings": [
         "const COREPACK_VERSION = '(?<currentValue>[^']+)'"

@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 import type { TestContext } from 'node:test'
-import { readManager } from '../../src/readManager.ts'
+import { readPackageManager } from '../../src/readPackageManager.ts'
 import { tempDir } from './tempDir.ts'
 
 /**
@@ -12,5 +12,5 @@ import { tempDir } from './tempDir.ts'
 export function readFromManifest (t: TestContext, manifest: string | undefined) {
   const file = path.join(tempDir(t), 'package.json')
   if (manifest !== undefined) writeFileSync(file, manifest)
-  return readManager(file)
+  return readPackageManager(file)
 }

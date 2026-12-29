@@ -1,14 +1,13 @@
 import { exec } from '@actions/exec'
 import { mkdirSync, mkdtempSync } from 'node:fs'
 import path from 'node:path'
+import { installCorepack } from './installCorepack.ts'
 
-// Renovate tracks this declaration via .github/renovate.json.
-const COREPACK_VERSION = '0.37.0'
 const COREPACK_BIN = './node_modules/.bin/corepack'
 
 /**
  * Install Corepack and cache npm outside the workspace.
- * @param manager - Exact npm specifier validated by readManager.
+ * @param manager - Exact npm specifier validated by readPackageManager.
  * @param temp - Runner directory for temporary files.
  * @returns The directory containing the npm and npx shims.
  */
@@ -17,18 +16,7 @@ export async function setup (manager: string, temp: string): Promise<string> {
   const cwd = mkdtempSync(path.join(temp, 'setup-npm-'))
   const shims = path.join(cwd, 'shims')
 
-  // Use the npm on PATH so engine checks reflect the project's Node.js version.
-  await exec('npm', [
-    'install',
-    '--global=false',
-    '--prefix', '.',
-    '--no-save',
-    '--ignore-scripts',
-    '--engine-strict',
-    '--no-audit',
-    '--no-fund',
-    `corepack@${COREPACK_VERSION}`
-  ], { cwd })
+  await installCorepack(cwd)
 
   mkdirSync(shims)
   // Resolve the local executable relative to cwd, even when the path contains spaces.
