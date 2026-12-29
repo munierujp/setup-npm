@@ -11,6 +11,7 @@ export async function installCorepack (cwd: string): Promise<void> {
   await exec('npm', [
     'install',
     '--global=false',
+    '--location=project',
     '--prefix', '.',
     '--no-save',
     '--ignore-scripts',

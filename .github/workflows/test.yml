@@ -38,8 +38,12 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:coverage
-      - run: npm run build
-      - run: git diff --exit-code -- dist
+      - name: Compare a clean build with the committed distribution
+        run: |
+          expected=$(mktemp -d)
+          mv dist "$expected/dist"
+          npm run build
+          diff -qr "$expected/dist" dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage
@@ -105,6 +109,9 @@ jobs:
           assert.ok(process.env.COREPACK_ROOT)
           EOF
       - uses: ./setup-npm
+        env:
+          # Check that setup overrides a global install location.
+          NPM_CONFIG_LOCATION: global
       - name: Check the project version
         env:
           EXPECTED: '11.17.0'

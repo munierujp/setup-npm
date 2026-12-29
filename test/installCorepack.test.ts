@@ -18,7 +18,7 @@ test('installs an exact Corepack release locally without running scripts', async
   assert.equal(command, 'npm')
   assert.equal(options?.cwd, cwd)
   assert.ok(args)
-  assert.deepEqual(args.slice(0, 4), ['install', '--global=false', '--prefix', '.'])
+  assert.deepEqual(args.slice(0, 5), ['install', '--global=false', '--location=project', '--prefix', '.'])
   assert.ok(args.includes('--ignore-scripts'))
   assert.ok(args.includes('--engine-strict'))
   assert.match(args.at(-1) ?? '', /^corepack@\d+\.\d+\.\d+$/)
