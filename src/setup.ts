@@ -1,29 +1,8 @@
 import { exec } from '@actions/exec'
-import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync } from 'node:fs'
 import path from 'node:path'
 
 const corepackVersion = '0.37.0'
-
-/**
- * Read the exact npm release from the workspace manifest.
- * @param file - Path to the workspace package.json.
- * @returns The validated npm package specifier.
- * @throws If the manifest is unreadable or lacks an exact stable npm release.
- */
-export function readManager (file: string): string {
-  let manager: unknown
-  try {
-    manager = JSON.parse(readFileSync(file, 'utf8'))?.packageManager
-  } catch {
-    throw new Error('Expected a readable, valid package.json at the workspace root.')
-  }
-
-  // Only allow exact npm releases from the registry.
-  if (typeof manager !== 'string' || !/^npm@(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(manager)) {
-    throw new Error('Set packageManager to an exact npm version such as npm@11.17.0.')
-  }
-  return manager
-}
 
 /**
  * Install Corepack and cache npm outside the workspace.

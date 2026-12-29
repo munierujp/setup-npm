@@ -23,7 +23,7 @@ Keep the major and minor versions of Node.js in `.nvmrc` and `@types/node` in `p
 
 The scoped `@typescript-eslint/utils` override prevents `eslint-plugin-tsdoc` from pulling in a vulnerable `minimatch` release. Remove it once both `npm audit` and ESLint pass without it.
 
-Edit validation and Corepack setup in `src/setup.ts`. The entry point in `src/index.ts` handles PATH updates and errors. After changing source or dependencies, run `npm run build` and commit the updated `dist/` files. CI rebuilds the bundle and checks for differences.
+Keep one named function per file. Edit manifest validation in `src/read-manager.ts` and Corepack setup in `src/setup.ts`. The entry point in `src/index.ts` handles PATH updates and errors. After changing source or dependencies, run `npm run build` and commit the updated `dist/` files. CI rebuilds the bundle and checks for differences.
 
 Renovate tracks `corepackVersion` in `src/setup.ts` through `.github/renovate.json`. Check the Node.js requirements in both READMEs when upgrading Corepack.
 

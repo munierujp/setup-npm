@@ -23,7 +23,7 @@ npm run build
 
 `eslint-plugin-tsdoc` が古い `minimatch` を引き込むため、同プラグインの `@typescript-eslint/utils` を上書きしています。上書きなしで `npm audit` と ESLint の両方が通るようになったら削除してください。
 
-`src/setup.ts` で `packageManager` の検証と Corepack のセットアップを行い、`src/index.ts` で PATH の更新とエラー報告を行います。ソースや依存関係を変更したら、`npm run build` で配布用の `dist/` を再生成し、変更を一緒にコミットしてください。CI でも再ビルドして差分を確認します。
+名前付き関数は 1 ファイルに 1 つずつ定義します。`src/read-manager.ts` で `packageManager` の検証、`src/setup.ts` で Corepack のセットアップ、`src/index.ts` で PATH の更新とエラー報告を行います。ソースや依存関係を変更したら、`npm run build` で配布用の `dist/` を再生成し、変更を一緒にコミットしてください。CI でも再ビルドして差分を確認します。
 
 Renovate は `.github/renovate.json` の設定に従い、`src/setup.ts` の `corepackVersion` を更新します。更新時は両言語の README で Node.js の要件を確認してください。
 

@@ -1,5 +1,6 @@
 import { addPath, setFailed } from '@actions/core'
-import { readManager, setup } from './setup.ts'
+import { readManager } from './read-manager.ts'
+import { setup } from './setup.ts'
 
 try {
   const manager = readManager('package.json')

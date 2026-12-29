@@ -31,8 +31,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "ncc build src/index.ts -o dist --license licenses.txt -m",
-    "test": "node --test",
-    "test:coverage": "node --experimental-test-coverage --test-coverage-include=\"src/*.ts\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov --test",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-include=\"src/*.ts\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov --test \"test/**/*.test.ts\"",
     "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "lint:lockfile": "lockfile-lint",
     "lint:secrets": "secretlint \"**/*\""
