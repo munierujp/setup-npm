@@ -42,6 +42,10 @@ In later steps, Corepack selects the version for the working directory. A nested
 
 Use a runner that supports JavaScript actions on Node.js 24. The action runs on the runner’s built-in Node.js runtime and uses Node.js and npm from the job’s PATH to install and run Corepack. Linux, macOS and Windows require registry access. [Corepack 0.37.0](https://github.com/nodejs/corepack/blob/v0.37.0/package.json) requires Node.js 22.22.2+, 24.15.0+ or 26+ within the tested lines. Choose an npm release compatible with your Node.js version.
 
+## Versioning
+
+We follow [Semantic Versioning](https://semver.org/). The public API covers action inputs and outputs, the root `packageManager` declaration and how subsequent steps select npm and npx versions. Breaking changes bump the major version, backward-compatible features bump the minor version and backward-compatible fixes bump the patch version. We announce deprecations and migration steps in the [release notes](https://github.com/munierujp/setup-npm/releases) before removal.
+
 ## License
 
 [MIT](LICENSE)

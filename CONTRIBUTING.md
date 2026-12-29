@@ -2,14 +2,26 @@
 
 # Contributing
 
-Use Node.js 24 and npm for development.
+From the repository root, use nvm and Corepack to match the Node.js and npm versions used in CI.
 
 ```sh
+nvm install
+corepack enable npm
+node -v
+npm -v
 npm ci
+npm audit
+npm run lint:lockfile
+npm run lint:secrets
+npm run lint
 npm run typecheck
 npm run test:coverage
 npm run build
 ```
+
+Development uses the Node.js release in `.nvmrc`. Until 24.24 declarations are published, use the latest available Node.js 24 types, `@types/node` 24.19.5.
+
+The scoped `@typescript-eslint/utils` override prevents `eslint-plugin-tsdoc` from pulling in a vulnerable `minimatch` release. Remove it once both `npm audit` and ESLint pass without it.
 
 Edit validation and Corepack setup in `src/setup.ts`. The entry point in `src/index.ts` handles PATH updates and errors. After changing source or dependencies, run `npm run build` and commit the updated `dist/` files. CI rebuilds the bundle and checks for differences.
 

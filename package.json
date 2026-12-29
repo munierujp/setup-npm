@@ -1,20 +1,45 @@
 {
   "name": "setup-npm",
+  "license": "MIT",
+  "packageManager": "npm@12.2.3",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=24.15.0"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=12.0.0"
+    }
+  },
   "private": true,
   "type": "module",
-  "scripts": {
-    "typecheck": "tsc --noEmit",
-    "build": "ncc build src/index.ts -o dist --license licenses.txt -m",
-    "test": "node --test",
-    "test:coverage": "node --experimental-test-coverage --test-coverage-include=\"src/*.ts\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov --test"
-  },
   "dependencies": {
     "@actions/core": "3.0.1",
     "@actions/exec": "3.0.0"
   },
   "devDependencies": {
+    "@munierujp/eslint-config": "33.1.0",
+    "@tsconfig/bases": "1.0.31",
     "@types/node": "24.19.5",
     "@vercel/ncc": "0.45.1",
-    "typescript": "5.9.3"
+    "eslint": "10.17.0",
+    "lockfile-lint": "5.1.2",
+    "secretlint": "15.5.0",
+    "typescript": "6.0.3"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "ncc build src/index.ts -o dist --license licenses.txt -m",
+    "test": "node --test",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-include=\"src/*.ts\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov --test",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config .",
+    "lint:lockfile": "lockfile-lint",
+    "lint:secrets": "secretlint \"**/*\""
+  },
+  "overrides": {
+    "eslint-plugin-tsdoc": {
+      "@typescript-eslint/utils": "8.77.0"
+    }
   }
 }

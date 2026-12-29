@@ -1,13 +1,13 @@
 {
+  "extends": [
+    "@tsconfig/bases/node24",
+    "@tsconfig/bases/strictest",
+    "@tsconfig/bases/node-ts"
+  ],
   "compilerOptions": {
-    "target": "ES2023",
-    "module": "NodeNext",
-    "strict": true,
-    "noEmit": true,
-    "rewriteRelativeImportExtensions": true,
-    "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true,
-    "types": ["node"]
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "eslint.config.mts"]
 }

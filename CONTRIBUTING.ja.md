@@ -2,14 +2,26 @@
 
 # コントリビューションガイド
 
-開発には Node.js 24 と npm を使用します。
+リポジトリのルートで nvm と Corepack を使い、開発用の Node.js と npm を CI と揃えます。
 
 ```sh
+nvm install
+corepack enable npm
+node -v
+npm -v
 npm ci
+npm audit
+npm run lint:lockfile
+npm run lint:secrets
+npm run lint
 npm run typecheck
 npm run test:coverage
 npm run build
 ```
+
+開発用の Node.js は `.nvmrc` で固定しています。対応する 24.24 系の型定義が未公開のため、同じメジャーで入手できる最新の `@types/node` 24.19.5 を使います。24.24 系が公開されたら切り替えてください。
+
+`eslint-plugin-tsdoc` が古い `minimatch` を引き込むため、同プラグインの `@typescript-eslint/utils` を上書きしています。上書きなしで `npm audit` と ESLint の両方が通るようになったら削除してください。
 
 `src/setup.ts` で `packageManager` の検証と Corepack のセットアップを行い、`src/index.ts` で PATH の更新とエラー報告を行います。ソースや依存関係を変更したら、`npm run build` で配布用の `dist/` を再生成し、変更を一緒にコミットしてください。CI でも再ビルドして差分を確認します。
 

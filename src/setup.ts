@@ -1,9 +1,15 @@
 import { exec } from '@actions/exec'
 import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import path from 'node:path'
 
 const corepackVersion = '0.37.0'
 
+/**
+ * Read the exact npm release from the workspace manifest.
+ * @param file - Path to the workspace package.json.
+ * @returns The validated npm package specifier.
+ * @throws If the manifest is unreadable or lacks an exact stable npm release.
+ */
 export function readManager (file: string): string {
   let manager: unknown
   try {
@@ -19,10 +25,17 @@ export function readManager (file: string): string {
   return manager
 }
 
+/**
+ * Install Corepack and cache npm outside the workspace.
+ * @param manager - Exact npm specifier validated by readManager.
+ * @param temp - Runner directory for temporary files.
+ * @param run - Command runner used for npm and Corepack.
+ * @returns The directory containing the npm and npx shims.
+ */
 export async function setup (manager: string, temp: string, run = exec): Promise<string> {
   // Keep the project's dependencies, .npmrc and devEngines out of the bootstrap.
-  const cwd = mkdtempSync(join(temp, 'setup-npm-'))
-  const shims = join(cwd, 'shims')
+  const cwd = mkdtempSync(path.join(temp, 'setup-npm-'))
+  const shims = path.join(cwd, 'shims')
 
   // Use the npm on PATH so engine checks reflect the project's Node.js version.
   await run('npm', [
