@@ -4,7 +4,7 @@ import path from 'node:path'
 import { beforeEach, mock, test } from 'node:test'
 import { tempDir } from './helpers/tempDir.ts'
 
-// Register the mock before loading setup so its static import uses the fake exec.
+// A static import of setup would load @actions/exec before the mock is registered.
 const run = mock.fn<typeof exec>(async () => 0)
 mock.module('@actions/exec', { exports: { exec: run } })
 const { setup } = await import('../src/setup.ts')

@@ -9,7 +9,7 @@ try {
   const manager = readPackageManager('package.json')
   const shims = await setup(manager, temp)
 
-  // Publish only npm and npx after every command succeeds, leaving Yarn and pnpm alone.
+  // Only expose the shims so we don't shadow Yarn or pnpm.
   addPath(shims)
 } catch (error) {
   setFailed(error instanceof Error ? error.message : String(error))
