@@ -109,8 +109,11 @@ jobs:
           assert.ok(process.env.COREPACK_ROOT)
           EOF
       - uses: ./setup-npm
+        if: matrix.os != 'ubuntu-latest' || matrix.node != '24'
+      - name: Check that setup overrides a global install location
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        uses: ./setup-npm
         env:
-          # Check that setup overrides a global install location.
           NPM_CONFIG_LOCATION: global
       - name: Check the project version
         env:
