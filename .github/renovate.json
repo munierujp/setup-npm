@@ -17,5 +17,26 @@
       "depNameTemplate": "corepack",
       "datasourceTemplate": "npm"
     }
+  ],
+  "packageRules": [
+    {
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "corepack",
+        "@actions/*",
+        "rollup",
+        "@rollup/plugin-*",
+        "rollup-plugin-license",
+        "typescript",
+        "@tsconfig/bases",
+        "tslib"
+      ],
+      "draftPR": true,
+      "prBodyNotes": [
+        "**Check the distribution before marking this PR ready for review.** Run `npm ci` and `npm run build` on this branch. If `dist/` changes, commit and push those changes."
+      ]
+    }
   ]
 }
