@@ -21,21 +21,20 @@
   "packageRules": [
     {
       "matchDatasources": [
-        "npm"
+        "npm",
+        "node-version"
       ],
       "matchPackageNames": [
-        "corepack",
-        "@actions/*",
-        "rollup",
-        "@rollup/plugin-*",
-        "rollup-plugin-license",
-        "typescript",
-        "@tsconfig/bases",
-        "tslib"
+        "!eslint",
+        "!@munierujp/eslint-config",
+        "!@typescript-eslint/**",
+        "!@types/**",
+        "!secretlint",
+        "!lockfile-lint"
       ],
       "draftPR": true,
       "prBodyNotes": [
-        "**Check the distribution before marking this PR ready for review.** Run `npm ci` and `npm run build` on this branch. If `dist/` changes, commit and push those changes."
+        "If the distribution check fails due to changes in `dist/`, run `npm ci` and `npm run build`, then commit and push the changes."
       ]
     }
   ]
