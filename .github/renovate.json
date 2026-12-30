@@ -2,5 +2,40 @@
   "extends": [
     "github>munierujp/renovate-config"
   ],
-  "labels": ["renovate"]
+  "labels": [
+    "renovate"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^src\\/installCorepack\\.ts$/"
+      ],
+      "matchStrings": [
+        "const COREPACK_VERSION = '(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "corepack",
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchDatasources": [
+        "npm",
+        "node-version"
+      ],
+      "matchPackageNames": [
+        "!eslint",
+        "!@munierujp/eslint-config",
+        "!@typescript-eslint/**",
+        "!@types/**",
+        "!secretlint",
+        "!lockfile-lint"
+      ],
+      "draftPR": true,
+      "prBodyNotes": [
+        "If the distribution check fails due to changes in `dist/`, run `npm ci` and `npm run build`, then commit and push the changes."
+      ]
+    }
+  ]
 }

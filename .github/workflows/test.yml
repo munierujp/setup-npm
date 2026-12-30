@@ -18,13 +18,32 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version-file: .nvmrc
           package-manager-cache: false
-      - run: bash -n setup.sh
-      - run: >-
-          node --experimental-test-coverage --test-coverage-include=version.mjs
-          --test-reporter=spec --test-reporter-destination=stdout
-          --test-reporter=lcov --test-reporter-destination=coverage.lcov --test
+      - run: corepack enable npm
+      - name: Verify development versions
+        run: |
+          node_version=$(node -p 'process.versions.node')
+          types_version=$(node -p "require('./package.json').devDependencies['@types/node']")
+          echo "Node.js $node_version, @types/node $types_version"
+          test "${node_version%.*}" = "${types_version%.*}"
+          version=$(npm -v)
+          echo "npm@$version"
+          expected=$(node -p "require('./package.json').packageManager")
+          test "npm@$version" = "$expected"
+      - run: npm ci
+      - run: npm audit
+      - run: npm run lint:lockfile
+      - run: npm run lint:secrets
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - name: Compare a clean build with the committed distribution
+        run: |
+          expected=$(mktemp -d)
+          mv dist "$expected/dist"
+          npm run build
+          diff -qr "$expected/dist" dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage
@@ -77,20 +96,29 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
-      - run: node --test setup-npm/test/version.test.mjs
       - name: Prepare a project
         run: |
-          echo '{"private":true,"packageManager":"npm@11.17.0","devEngines":{"packageManager":{"name":"npm","version":">=11.0.0"}},"scripts":{"test":"node check.cjs"}}' > package.json
+          echo '{"private":true,"packageManager":"npm@11.17.0","devEngines":{"packageManager":{"name":"npm","version":">=11.0.0"}},"scripts":{"test":"node check.cjs && npm run unit","unit":"node check.cjs"}}' > package.json
           echo '{"lockfileVersion":3,"packages":{"":{}}}' > package-lock.json
           cat > check.cjs <<'EOF'
           const assert = require('node:assert/strict')
-          assert.ok(process.env.npm_config_user_agent.startsWith('npm/' + process.env.EXPECTED + ' '))
+          const { execFileSync } = require('node:child_process')
+          const version = execFileSync(process.execPath, [process.env.npm_execpath, '--version'], { encoding: 'utf8' })
+          assert.equal(version.trim(), process.env.EXPECTED)
+          assert.equal(process.versions.node.split('.')[0], process.env.EXPECTED_NODE)
           assert.ok(process.env.COREPACK_ROOT)
           EOF
       - uses: ./setup-npm
+        if: matrix.os != 'ubuntu-latest' || matrix.node != '24'
+      - name: Check that setup overrides a global install location
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        uses: ./setup-npm
+        env:
+          NPM_CONFIG_LOCATION: global
       - name: Check the project version
         env:
           EXPECTED: '11.17.0'
+          EXPECTED_NODE: ${{ matrix.node }}
           COREPACK_ENABLE_NETWORK: '0'
         run: |
           test "$(npm --version)" = "$EXPECTED"
